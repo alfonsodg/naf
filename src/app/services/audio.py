@@ -11,9 +11,7 @@ between requests.
 
 import asyncio
 import hashlib
-import io
 import re
-import wave
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import cast
@@ -27,11 +25,12 @@ from app.core.ports.storage import AudioStorage
 from app.core.ports.tts import TTSProvider
 from app.models import AudioAsset, Digest
 from app.schemas.audio import AudioAssetMetadata, AudioSegment, TTSConfig
+from app.services.audio_track import SAMPLE_RATE, join_with_pauses, wav_bytes
+from app.services.pronunciation import apply_dictionary, dictionary_tag, load_dictionary
 
 PROVIDER = "kokoro-onnx"
 AUDIO_FORMAT = "wav"
 ASSET_VERSION = "1.0"
-SAMPLE_RATE = 24_000
 MAX_SEGMENT_CHARS = 400
 SENTENCE_BREAK = re.compile(r"(?<=[.!?…])\s+")
 
@@ -96,10 +95,13 @@ class AudioService:
             speed=self.settings.tts_speed,
             language=self.settings.tts_language,
         )
-        voiced, timings = await self._synthesize(script, config)
-        pcm = b"".join(segment.audio_bytes for segment in voiced)
+        spoken = load_dictionary(self.settings.tts_pronunciation_file)
+        voiced, timings = await self._synthesize(script, config, spoken)
+        pcm = join_with_pauses([segment.audio_bytes for segment in voiced], self.settings.tts_segment_pause_ms)
         duration = len(pcm) / (2 * SAMPLE_RATE)
-        wav = _wav_bytes(pcm, SAMPLE_RATE)
+        wav = wav_bytes(pcm, SAMPLE_RATE)
+        tag = dictionary_tag(spoken)
+        version = f"{ASSET_VERSION}+dict.{tag}" if tag else ASSET_VERSION
         checksum = hashlib.sha256(wav).hexdigest()
         metadata = AudioAssetMetadata(
             digest_id=str(identifier),
@@ -110,7 +112,7 @@ class AudioService:
             checksum=checksum,
             provider=PROVIDER,
             voice=self.settings.tts_voice or None,
-            version=ASSET_VERSION,
+            version=version,
         )
         file_path = await self.storage.store(wav, metadata)
 
@@ -124,7 +126,7 @@ class AudioService:
             checksum=checksum,
             provider=PROVIDER,
             voice=metadata.voice,
-            version=ASSET_VERSION,
+            version=version,
             segments=[timing.as_record() for timing in timings],
         )
         # The model declares columns without Mapped annotations, so mypy reads
@@ -142,18 +144,27 @@ class AudioService:
         return session.execute(statement).scalars().first()
 
     async def _synthesize(
-        self, script: list[ScriptBlock], config: TTSConfig
+        self, script: list[ScriptBlock], config: TTSConfig, spoken: dict[str, str]
     ) -> tuple[list[AudioSegment], list[SegmentTiming]]:
-        """Synthesize each segment in order and time it on the concatenated track."""
+        """Synthesize each segment in order and time it on the track with its pauses.
+
+        The engine receives the spoken form from the pronunciation dictionary;
+        the timing keeps the written text. A segment's window runs up to the
+        start of the next one, so the pause that follows it belongs to it and
+        the last window ends where the track ends.
+        """
+        pause_samples = SAMPLE_RATE * self.settings.tts_segment_pause_ms // 1000
         voiced: list[AudioSegment] = []
         timings: list[SegmentTiming] = []
         samples = 0
         for index, block in enumerate(script):
-            segment = await self._synthesize_with_retry(block.text, index, config)
+            segment = await self._synthesize_with_retry(apply_dictionary(block.text, spoken), index, config)
             if segment.sample_rate != SAMPLE_RATE:
                 raise TTSError(f"segment {index} was synthesized at an unsupported sample rate")
             start = samples / SAMPLE_RATE
             samples += len(segment.audio_bytes) // 2
+            if index < len(script) - 1:
+                samples += pause_samples
             timings.append(
                 SegmentTiming(
                     index=index,
@@ -270,14 +281,3 @@ def _split_words(sentence: str, limit: int) -> list[str]:
     if current:
         segments.append(current)
     return segments
-
-
-def _wav_bytes(pcm: bytes, sample_rate: int) -> bytes:
-    """Frame mono 16-bit PCM into one WAV container."""
-    buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as handle:
-        handle.setnchannels(1)
-        handle.setsampwidth(2)
-        handle.setframerate(sample_rate)
-        handle.writeframes(pcm)
-    return buffer.getvalue()

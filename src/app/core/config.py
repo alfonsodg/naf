@@ -186,6 +186,16 @@ class Settings(BaseSettings):
         gt=0,
         description="Seconds slept between two attempts of the same segment",
     )
+    tts_segment_pause_ms: int = Field(
+        default=500,
+        ge=0,
+        le=5000,
+        description="Silence inserted between two spoken segments; zero joins them back to back",
+    )
+    tts_pronunciation_file: str = Field(
+        default="",
+        description="JSON object mapping a written term to its spoken form; empty disables the dictionary",
+    )
 
     # Audio storage
     audio_storage_path: str = "./storage/audio"

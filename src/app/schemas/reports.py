@@ -112,6 +112,10 @@ class AudioAssetView(BaseModel):
     size_bytes: int | None = Field(default=None, description="Size of the stored file")
     provider: str | None = Field(default=None, description="Speech engine that produced the audio")
     voice: str | None = Field(default=None, description="Voice identifier used for synthesis")
+    version: str | None = Field(
+        default=None,
+        description="Asset version; a '+dict.<tag>' suffix names the pronunciation dictionary applied",
+    )
     created_at: datetime | None = Field(default=None, description="When the asset was stored, in UTC")
     segments: list[AudioSegmentOut] = Field(
         default_factory=list,

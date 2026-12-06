@@ -188,6 +188,8 @@ it, because the container never receives the variable.
 | `NAF_TTS_VOICES_PATH` | `/models/voices-v1.0.bin` | Voice bank; Spanish voices such as `ef_dora` live here |
 | `NAF_TTS_VOICE` | `ef_dora` | Spanish voice used for synthesis |
 | `NAF_TTS_SPEED` | `1.0` | Speech rate multiplier |
+| `NAF_TTS_SEGMENT_PAUSE_MS` | `500` | Silence between two spoken segments; `0` joins them |
+| `NAF_TTS_PRONUNCIATION_FILE` | empty | JSON object of written term to spoken form; the transcript keeps the written text and the asset version records `+dict.<tag>` |
 | `NAF_MODELS_DIR` | `/opt/naf/models` | Host directory mounted read-only at `/models` |
 | `NAF_DISPLAY_TIMEZONE` | `UTC` | Zone the interface prints; the API keeps UTC |
 | `NAF_LLM_INPUT_USD_PER_1K` | `0` | Price per 1,000 prompt tokens; zero leaves the reported cost at zero |
