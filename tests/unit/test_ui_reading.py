@@ -120,5 +120,6 @@ def test_reader_dates_render_from_iso_text() -> None:
     from app.routers.ui_support import format_instant
 
     assert format_instant("2026-11-23T09:00:00Z", "UTC") == "23/11/2026 09:00 UTC"
+    assert format_instant("2026-11-23T09:00:00-05:00", "UTC") == "23/11/2026 14:00 UTC"
     assert format_instant("ayer", "UTC") == "ayer"
     assert format_instant("", "UTC") == "Sin datos"
