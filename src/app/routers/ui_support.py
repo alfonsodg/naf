@@ -200,10 +200,18 @@ def display_zone(name: str | None = None) -> ZoneInfo:
         return ZoneInfo(FALLBACK_TIMEZONE)
 
 
-def format_instant(value: datetime | None, timezone: str | None = None) -> str:
-    """Render a stored UTC instant in the display zone, naming the offset used."""
-    if value is None:
+def format_instant(value: datetime | str | None, timezone: str | None = None) -> str:
+    """Render a stored UTC instant in the display zone, naming the offset used.
+
+    The reader serves ISO-8601 text; a value that does not parse is shown as it came.
+    """
+    if value is None or value == "":
         return "Sin datos"
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return value
     moment = value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
     local = moment.astimezone(display_zone(timezone))
     return local.strftime("%d/%m/%Y %H:%M") + f" {local.tzname() or FALLBACK_TIMEZONE}"

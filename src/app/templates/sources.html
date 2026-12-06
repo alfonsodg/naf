@@ -75,6 +75,7 @@
       <tr>
         <td>
           {% if feed.feed_id %}<a href="/read?feed_id={{ feed.feed_id }}&amp;status=all">{{ feed.title or feed.url }}</a>
+          {% if feed.url %}<a class="muted" href="{{ feed.url }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir el feed de {{ feed.title or 'la fuente' }}">↗</a>{% endif %}
           {% elif feed.url %}<a href="{{ feed.url }}" target="_blank" rel="noopener noreferrer">{{ feed.title or feed.url }}</a>
           {% else %}{{ feed.title or "Sin título" }}{% endif %}
         </td>

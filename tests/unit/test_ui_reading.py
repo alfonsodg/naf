@@ -113,3 +113,12 @@ def test_a_reader_failure_renders_a_502(session: Session, reader: ReadingReader)
 
     assert response.status_code == 502
     assert "lector" in response.text.lower()
+
+
+def test_reader_dates_render_from_iso_text() -> None:
+    """The reader's ISO text is shown in the display zone; garbage is shown as is."""
+    from app.routers.ui_support import format_instant
+
+    assert format_instant("2026-11-23T09:00:00Z", "UTC") == "23/11/2026 09:00 UTC"
+    assert format_instant("ayer", "UTC") == "ayer"
+    assert format_instant("", "UTC") == "Sin datos"
