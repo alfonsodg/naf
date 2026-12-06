@@ -132,6 +132,9 @@ Steps, in order:
    restart, because the host Nginx serves other projects too.
 5. Verify: `http://` answers 301, `https://<service>.apulab.info/health` 200,
    any other path 401 without credentials, and the reader `/healthcheck` `OK`.
+6. Set `NAF_PUBLIC_URL=https://<service>.apulab.info` and apply the shared
+   design to the reader: `curl -X PUT http://127.0.0.1:<NAF_PORT>/api/v1/reader/theme`.
+   Repeat after any image that changes the stylesheets.
 
 The renewal is the host's certbot timer. The site file lives on the host and is
 not tracked, because it carries the host's hostnames and ports.
@@ -228,6 +231,8 @@ it, because the container never receives the variable.
 | `NAF_TTS_PRONUNCIATION_FILE` | empty | JSON object of written term to spoken form; the transcript keeps the written text and the asset version records `+dict.<tag>` |
 | `NAF_MODELS_DIR` | `/opt/naf/models` | Host directory mounted read-only at `/models` |
 | `NAF_DISPLAY_TIMEZONE` | `UTC` | Zone the interface prints; the API keeps UTC |
+| `NAF_PUBLIC_URL` | empty | Browser address of NAF; the reader menu links back to it |
+| `NAF_READER_PUBLIC_URL` | `NAF_MINIFLUX_BASE_URL` | Browser address of the reader; the NAF navigation links to it |
 | `NAF_LLM_INPUT_USD_PER_1K` | `0` | Price per 1,000 prompt tokens; zero leaves the reported cost at zero |
 | `NAF_LLM_OUTPUT_USD_PER_1K` | `0` | Price per 1,000 completion tokens |
 | `NAF_EDITION_RETENTION_DAYS` | `90` | Window the manual edition cleanup uses |
