@@ -10,7 +10,7 @@
 {% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/sources">Volver a intentarlo</a>.</p>{% endif %}
 
 <section class="card" aria-labelledby="clasificar">
-  <h2 id="clasificar">Clasificar novedades</h2>
+  <h2 id="clasificar" class="card__title"><span class="card__icon" aria-hidden="true">✦</span>Clasificar novedades</h2>
   <p>Clasifica las entradas más recientes que todavía no tienen categoría ni etiquetas sugeridas. Las correcciones del usuario nunca se sobrescriben.</p>
   <form method="post" action="/ui/classify" class="form">
     <div class="field">
@@ -42,14 +42,14 @@
           {% if feed.url %}<a href="{{ feed.url }}" target="_blank" rel="noopener noreferrer">{{ feed.title or feed.url }}</a>
           {% else %}{{ feed.title or "Sin título" }}{% endif %}
         </td>
-        <td>{{ feed.category or "Sin categoría" }}</td>
+        <td><span class="chip chip--{{ 'news' if feed.category else 'other' }}">{{ feed.category or "Sin categoría" }}</span></td>
         <td>
           {{ feed.folders|join(", ") if feed.folders else "Sin carpetas" }}
-          {% if feed.feed_id %}<a href="/sources/{{ feed.feed_id }}/folders">Editar</a>{% endif %}
+          {% if feed.feed_id %}<a class="table-action" href="/sources/{{ feed.feed_id }}/folders">Editar</a>{% endif %}
         </td>
         <td>{{ feed.checked_at or "Sin datos" }}</td>
         <td>
-          {{ "En pausa" if feed.disabled else "Activa" }}
+          <span class="dot dot--{{ 'paused' if feed.disabled else ('error' if feed.parsing_error_count else 'ok') }}">{{ "En pausa" if feed.disabled else "Activa" }}</span>
           {% if feed.parsing_error_count %} · {{ feed.parsing_error_count }} errores{% endif %}
         </td>
       </tr>

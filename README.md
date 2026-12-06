@@ -348,7 +348,7 @@ talks to Miniflux directly. The pages call the same `ReportService`,
 | `POST` | `/ui/reports/{report_id}/audio` | Synthesize the spoken edition and redirect back |
 | `GET` | `/sources` | Feeds with their category and last check |
 | `POST` | `/ui/classify` | Classify the newest pending entries and redirect to the sources page |
-| `GET` | `/static/*` | Stylesheet and the vanilla-JS player |
+| `GET` | `/static/*` | Stylesheets and the vanilla-JS player |
 
 The report page links every claim to its source, inlines the segments stored
 with the audio asset, highlights the segment being spoken, and seeks when a
@@ -358,6 +358,16 @@ leaking the provider detail. The API stores and serves every instant in UTC;
 the pages render them in `NAF_DISPLAY_TIMEZONE` (default `UTC`) and append the
 zone abbreviation, so a period reads in the deployment's local time without
 changing the API contract. There is no framework and no build step.
+
+The visual design is a vibrant editorial theme with light and dark modes that
+follow the system setting. Colors live only in `static/tokens.css`; the other
+stylesheets (`base`, `layout`, `components`, `pages`) use the tokens. Each
+publication type has a color family (release violet, news blue, research teal,
+analysis amber, other slate) shown on the story border and on a chip that
+always prints the Spanish label, and each report status pairs a symbol with its
+label, so color never carries meaning alone. `tests/unit/test_ui_design.py`
+checks that every text pair reaches WCAG AA 4.5:1 and every accent 3:1 in both
+themes, and that no stylesheet loads anything from the network.
 
 ## Documentation
 

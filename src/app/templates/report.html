@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, kind_chip %}
 {% block title %}{{ report.title }} · naf{% endblock %}
 {% block content %}
 <article class="report">
-  <header class="report__header">
+  <header class="report__header hero">
     <p class="eyebrow">Informe #{{ report.report_id }}</p>
     <h1>{{ report.title }}</h1>
     <p class="report__period">Periodo: {{ report.period_start | instant }} — {{ report.period_end | instant }}</p>
     <p class="report__meta">
-      <span class="badge badge--{{ report.status }}">{{ status_labels.get(report.status, report.status) }}</span>
+      {{ status_badge(report.status, status_labels) }}
       <span>Generado: {{ report.created_at | instant }}</span>
       {% if report.meta.model %}<span>Modelo: {{ report.meta.model }}</span>{% endif %}
       {% if report.meta.entry_count is defined %}<span>Entradas: {{ report.meta.entry_count }}</span>{% endif %}
       {% if report.meta.total_tokens %}<span>Tokens: {{ report.meta.total_tokens }}</span>{% endif %}
       {% if report.meta.cost_usd and report.meta.cost_usd > 0 %}<span>Coste: ${{ '%.4f'|format(report.meta.cost_usd) }}</span>{% endif %}
-      <span>{{ "Con audio" if report.has_audio else "Sin audio" }}</span>
+      <span>{{ "♪ Con audio" if report.has_audio else "Sin audio" }}</span>
     </p>
   </header>
 
@@ -21,8 +22,8 @@
   {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
   {% if report.summary %}<p class="lead">{{ report.summary }}</p>{% endif %}
 
-  <section class="card" aria-labelledby="audio">
-    <h2 id="audio">Audio y transcripción</h2>
+  <section class="card audio-card" aria-labelledby="audio">
+    <h2 id="audio" class="card__title"><span class="card__icon" aria-hidden="true">♪</span>Audio y transcripción</h2>
     {% if asset %}
     <audio id="report-audio" controls preload="metadata" aria-label="Audio del informe"
            src="/api/v1/reports/{{ report.report_id }}/audio">
@@ -86,16 +87,18 @@
     <h2 id="historias">Historias</h2>
     {% if report.stories %}
     {% for story in report.stories %}
-    <article class="story" id="story-{{ loop.index0 }}" data-story-index="{{ loop.index0 }}">
+    {% set kind = story.pub_type | kind %}
+    <article class="story story--{{ kind[0] }}" id="story-{{ loop.index0 }}" data-story-index="{{ loop.index0 }}">
       <h3>{{ story.title }}</h3>
-      {% if story.pub_type %}<p class="eyebrow">{{ story.pub_type }}</p>{% endif %}
-      {% if story.official is not none %}
-      <p class="story__source">
+      <p class="chips">
+        <span class="visually-hidden">Tipo de publicación: </span>{{ kind_chip(story.pub_type) }}
+        {% if story.official is not none %}
         <span class="badge badge--{{ 'official' if story.official else 'thirdparty' }}">
+          <span aria-hidden="true">{{ "★" if story.official else "◇" }}</span>
           <span class="visually-hidden">Tipo de fuente: </span>{{ "Oficial" if story.official else "Terceros" }}
         </span>
+        {% endif %}
       </p>
-      {% endif %}
       {% if story.summary %}<p>{{ story.summary }}</p>{% endif %}
       {% if story.claims %}
       <h4>Afirmaciones</h4>

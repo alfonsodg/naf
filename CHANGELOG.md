@@ -9,6 +9,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Web interface redesign: vibrant editorial theme with a gradient header and
+  hero, report counters on the home page, a color per publication type on
+  stories and chips, status badges with symbols, source health dots, and
+  automatic dark mode. Colors are tokens checked for WCAG AA in both themes, and
+  the stylesheet is split by concern into files under 300 lines (#64).
 - Deployment guide: hosted stacks are published under a Cloudflare hostname
   (`<service>.apulab.info`) with TLS at the host Nginx and every compose port on
   loopback (#63).

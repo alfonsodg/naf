@@ -23,7 +23,7 @@
     <tbody>
       {% for row in rows %}
       <tr>
-        <td>{{ row.entry_id }}</td>
+        <td><span class="chip chip--release">#{{ row.entry_id }}</span></td>
         <td>
           <form method="post" action="/ui/classifications/{{ row.entry_id }}" class="form form--inline">
             <div class="field">
@@ -41,7 +41,7 @@
             <button type="submit" class="button">Guardar</button>
           </form>
         </td>
-        <td>{{ "Tu corrección" if row.source == "user" else "Automática" }}</td>
+        <td><span class="badge badge--{{ 'official' if row.source == 'user' else 'thirdparty' }}"><span aria-hidden="true">{{ "✎" if row.source == "user" else "⚙" }}</span> {{ "Tu corrección" if row.source == "user" else "Automática" }}</span></td>
       </tr>
       {% endfor %}
     </tbody>

@@ -1,0 +1,109 @@
+/* Design tokens (#64): the only place colors, radii, and shadows are declared.
+   Every text/background pair reaches WCAG AA 4.5:1 and every accent 3:1 in
+   both themes; tests/unit/test_ui_design.py checks the ratios. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --bg: #f6f5fb;
+  --surface: #ffffff;
+  --surface-2: #f1effa;
+  --text: #1b1838;
+  --muted: #555274;
+  --border: #dcd8ef;
+  --link: #5b21b6;
+
+  /* Brand */
+  --accent: #6d28d9;
+  --accent-2: #4338ca;
+  --on-accent: #ffffff;
+  --header-from: #312e81;
+  --header-to: #6d28d9;
+  --header-text: #ffffff;
+  --hero-end: #4338ca;
+  --focus: #c2410c;
+
+  /* Status */
+  --ok-bg: #dcfce7;
+  --ok-text: #14532d;
+  --warn-bg: #fef3c7;
+  --warn-text: #78350f;
+  --error-bg: #fee2e2;
+  --error-text: #7f1d1d;
+
+  /* Content kinds: accent for borders and dots, text on a tinted chip */
+  --kind-release: #7c3aed;
+  --kind-release-text: #5b21b6;
+  --kind-release-bg: #ede9fe;
+  --kind-news: #2563eb;
+  --kind-news-text: #1e40af;
+  --kind-news-bg: #dbeafe;
+  --kind-research: #0d9488;
+  --kind-research-text: #115e59;
+  --kind-research-bg: #ccfbf1;
+  --kind-analysis: #d97706;
+  --kind-analysis-text: #92400e;
+  --kind-analysis-bg: #fef3c7;
+  --kind-other: #64748b;
+  --kind-other-text: #334155;
+  --kind-other-bg: #e2e8f0;
+
+  /* Shape */
+  --radius-sm: 0.5rem;
+  --radius: 1rem;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgb(27 24 56 / 6%), 0 8px 24px rgb(27 24 56 / 8%);
+  --shadow-lift: 0 2px 4px rgb(27 24 56 / 8%), 0 16px 40px rgb(76 29 149 / 16%);
+  --content-width: 72rem;
+  --gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #0f0d1f;
+    --surface: #1a1730;
+    --surface-2: #221e3d;
+    --text: #ecebfa;
+    --muted: #b4b1d4;
+    --border: #35305a;
+    --link: #c4b5fd;
+
+    --accent: #a78bfa;
+    --accent-2: #818cf8;
+    --on-accent: #120c2b;
+    --header-from: #1e1b4b;
+    --header-to: #4c1d95;
+    --header-text: #ffffff;
+    --hero-end: #3730a3;
+    --focus: #fbbf24;
+
+    --ok-bg: #12301f;
+    --ok-text: #bbf7d0;
+    --warn-bg: #3a2a07;
+    --warn-text: #fde68a;
+    --error-bg: #3b1212;
+    --error-text: #fecaca;
+
+    --kind-release: #a78bfa;
+    --kind-release-text: #ddd6fe;
+    --kind-release-bg: #2e1f5e;
+    --kind-news: #60a5fa;
+    --kind-news-text: #bfdbfe;
+    --kind-news-bg: #172b54;
+    --kind-research: #2dd4bf;
+    --kind-research-text: #99f6e4;
+    --kind-research-bg: #0f3b38;
+    --kind-analysis: #fbbf24;
+    --kind-analysis-text: #fde68a;
+    --kind-analysis-bg: #3d2c08;
+    --kind-other: #94a3b8;
+    --kind-other-text: #e2e8f0;
+    --kind-other-bg: #2a3142;
+
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 35%);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 45%), 0 16px 40px rgb(124 58 237 / 25%);
+  }
+}
