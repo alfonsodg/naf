@@ -5,7 +5,7 @@
 | **Project** | naf — Categorized feed aggregator with audio reports |
 | **Version** | Unreleased |
 | **Created** | 2026-10-18 |
-| **Updated** | 2026-11-24 |
+| **Updated** | 2026-12-06 |
 | **Author** | Alfonso de la Guarda Reyes |
 | **Location** | `docs/DEPLOYMENT.md` |
 
@@ -63,7 +63,7 @@ through `NAF_MINIFLUX_URL`.
 | Deployment | `NAF_MINIFLUX_BASE_URL` |
 | --- | --- |
 | Local compose | `http://localhost:8080` (default) |
-| Sandbox, published port 18081 | `http://<host-address>:18081` |
+| Hosted behind the host Nginx | `https://reader.<service>.apulab.info` |
 
 The NAF API keeps its own loopback publication: publishing the reader does not publish
 the API, which has no authentication layer of its own. The edge proxy below is the
@@ -97,8 +97,44 @@ read it through the read-only mount. It is never committed, never copied into
 an image, and never written into the compose file; the repository default
 `deploy/proxy/htpasswd` is gitignored only as a local convenience.
 
-Plain HTTP sends the credentials in clear, so this is a test-host exposure
-until TLS or a private network replaces it.
+Plain HTTP sends the credentials in clear. A hosted deployment therefore
+publishes the proxy on loopback only and puts TLS in front of it, as the next
+section describes; the public port is for a local stack.
+
+## Public hostname and TLS
+
+A hosted deployment is reached through a Cloudflare-managed hostname under
+`apulab.info` (or the domain the owner designates), never by IP and port. The
+host's own Nginx terminates TLS with a Let's Encrypt certificate and proxies to
+the stack on loopback; no compose port is published on a public interface.
+
+| Hostname | Host Nginx forwards to | Guard |
+| --- | --- | --- |
+| `<service>.apulab.info` | `127.0.0.1:<NAF_PROXY_PORT>`, the compose `proxy` | HTTP Basic auth in the proxy; `/health` open |
+| `reader.<service>.apulab.info` | `127.0.0.1:<NAF_MINIFLUX_PORT>`, Miniflux | Miniflux login |
+
+Both compose port variables accept an address, so the loopback binding is a
+deployment value: `NAF_PROXY_PORT=127.0.0.1:8073` and
+`NAF_MINIFLUX_PORT=127.0.0.1:8074`, inside the 8020-8990 backend range. Set
+`NAF_MINIFLUX_BASE_URL` to the reader hostname so its links and cookies match.
+
+Steps, in order:
+
+1. Create a DNS-only A record per hostname through the Cloudflare API with
+   `CF_API_KEY` and `CF_API_EMAIL`; never by hand and never with the values in a
+   tracked file.
+2. Rebind the two ports to loopback and restart `proxy` and `miniflux`.
+3. Enable an HTTP site that serves `/.well-known/acme-challenge/` from the
+   certbot webroot and redirects everything else, then issue one certificate per
+   hostname with `certbot certonly --webroot`.
+4. Add the two TLS servers with a request limit and a 300 s read timeout for
+   report generation and audio synthesis; run `nginx -t` and reload, never
+   restart, because the host Nginx serves other projects too.
+5. Verify: `http://` answers 301, `https://<service>.apulab.info/health` 200,
+   any other path 401 without credentials, and the reader `/healthcheck` `OK`.
+
+The renewal is the host's certbot timer. The site file lives on the host and is
+not tracked, because it carries the host's hostnames and ports.
 
 ## Reader polling cadence
 
@@ -360,7 +396,7 @@ The initial migration is `435254b79450` (complement schema). Verify with
 curl -fsS "$NAF_BASE_URL/health"
 curl -fsS "$NAF_BASE_URL/api/v1/health/ready"
 curl -fsS "$NAF_MINIFLUX_URL/healthcheck"
-curl -fsS -u "<proxy-user>" "http://<host>:18082/health"
+curl -fsS "https://<service>.apulab.info/health"
 ```
 
 - `/health` is a liveness probe: it answers 200 as long as the process is up and
