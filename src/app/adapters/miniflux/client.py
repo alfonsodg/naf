@@ -174,6 +174,16 @@ class MinifluxClient(FeedReader):
         )
         return response.status_code == httpx.codes.NO_CONTENT
 
+    async def current_user(self) -> dict[str, Any]:
+        """Read the user the API token belongs to."""
+        response = await self._request("GET", "/v1/me")
+        return cast(dict[str, Any], response.json())
+
+    async def update_user(self, user_id: int, fields: dict[str, Any]) -> dict[str, Any]:
+        """Send only the given settings of one user; the reader keeps the rest."""
+        response = await self._request("PUT", f"/v1/users/{user_id}", json_body=fields)
+        return cast(dict[str, Any], response.json())
+
     async def export_opml(self) -> str:
         """Export all subscriptions as OPML."""
         response = await self._request("GET", "/v1/export")

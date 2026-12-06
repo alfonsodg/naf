@@ -9,6 +9,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Reader design: `PUT /api/v1/reader/theme` gives the Miniflux reader the NAF
+  palette (tokens plus `static/reader.css`, light and dark) and an "Informes
+  NAF" menu link; NAF shows a "Lector" link. New settings `NAF_PUBLIC_URL` and
+  `NAF_READER_PUBLIC_URL` (#65).
 - Web interface redesign: vibrant editorial theme with a gradient header and
   hero, report counters on the home page, a color per publication type on
   stories and chips, status badges with symbols, source health dots, and

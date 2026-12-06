@@ -34,6 +34,14 @@ class Settings(BaseSettings):
         default="UTC",
         description="IANA timezone used to render instants on the web pages; the API always serves UTC",
     )
+    public_url: str = Field(
+        default="",
+        description="Address a browser uses to reach NAF; the reader links back to it, empty disables the link",
+    )
+    reader_public_url: str = Field(
+        default="",
+        description="Address a browser uses to reach the reader; the navigation links to it, empty hides the link",
+    )
 
     # Complement database
     database_url: str = Field(description="PostgreSQL DSN for the NAF database")

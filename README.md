@@ -162,6 +162,7 @@ metadata; errors use the documented envelope
 | `GET` | `/api/v1/opml/export` | Export subscriptions as OPML |
 | `POST` | `/api/v1/opml/import` | Deprecated: stores the OPML without validating its feeds |
 | `POST` | `/api/v1/collect` | Run one pass, optionally from a publication cutoff |
+| `PUT` | `/api/v1/reader/theme` | Give the Miniflux reader the NAF design and a link back to NAF |
 | `POST` | `/api/v1/reports` | Generate and store one cited report, selecting feeds, folders, or categories |
 | `GET` | `/api/v1/reports` | List the stored reports, newest first |
 | `GET` | `/api/v1/reports/{report_id}` | One report with its stories and citations |
@@ -368,6 +369,16 @@ always prints the Spanish label, and each report status pairs a symbol with its
 label, so color never carries meaning alone. `tests/unit/test_ui_design.py`
 checks that every text pair reaches WCAG AA 4.5:1 and every accent 3:1 in both
 themes, and that no stylesheet loads anything from the network.
+
+There are two interfaces on purpose: Miniflux stays the reader (subscriptions,
+reading, search, read state) and NAF adds reports, citations, and audio, as the
+product plan decides. They share one design: `PUT /api/v1/reader/theme` sets the
+reader user's theme to `system_sans_serif` and its custom stylesheet to
+`tokens.css` followed by `static/reader.css`, which maps Miniflux's custom
+properties to the NAF tokens and declares no color of its own. The same call
+adds an "Informes NAF" link to the reader menu when `NAF_PUBLIC_URL` is set, and
+the NAF navigation shows "Lector" when `NAF_READER_PUBLIC_URL` is set. Run it
+after each deployment that changes the stylesheets; it is idempotent.
 
 ## Documentation
 
