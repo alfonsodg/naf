@@ -9,6 +9,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Deployment guide: hosted stacks are published under a Cloudflare hostname
+  (`<service>.apulab.info`) with TLS at the host Nginx and every compose port on
+  loopback (#63).
 - Spoken edition polish: segments are separated by `NAF_TTS_SEGMENT_PAUSE_MS` of
   silence (500 by default, each pause counted in the segment before it), and an
   optional pronunciation dictionary (`NAF_TTS_PRONUNCIATION_FILE`) changes what
