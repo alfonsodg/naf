@@ -179,3 +179,9 @@ def test_a_status_badge_pairs_a_symbol_with_its_label(session: Session) -> None:
     body = client.get("/").text
 
     assert re.search(r'badge badge--ready"><span aria-hidden="true">✓</span>\s*Listo', body)
+
+
+def test_the_former_single_stylesheet_is_gone() -> None:
+    """The split replaced app.css, so no page can load a stale copy."""
+    assert not (STATIC / "app.css").exists()
+    assert client.get("/static/app.css").status_code == 404

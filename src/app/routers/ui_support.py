@@ -21,6 +21,7 @@ from starlette.datastructures import FormData
 from app.core.config import settings as app_settings
 from app.core.logging import get_logger
 from app.models import Digest
+from app.routers.ui_theme import report_counts, story_kind
 from app.schemas.reports import ReportCreateRequest, ReportStory, ReportSummary
 from app.services.audio import AudioService
 from app.services.reporting import ReportService
@@ -68,7 +69,13 @@ def index_context(
     notice: str | None = None,
 ) -> dict[str, Any]:
     """Build the context shared by the first render and a re-rendered form."""
-    return {"reports": history(session), "form": form, "error": error, "notice": notice}
+    return {
+        "reports": history(session),
+        "counts": report_counts(session),
+        "form": form,
+        "error": error,
+        "notice": notice,
+    }
 
 
 def empty_form() -> dict[str, str]:
@@ -225,3 +232,4 @@ def report_id(row: Digest) -> int:
 
 templates.env.filters["instant"] = format_instant
 templates.env.filters["mmss"] = format_seconds
+templates.env.filters["kind"] = story_kind

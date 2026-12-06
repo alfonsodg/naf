@@ -1,17 +1,24 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 {% block title %}Informes · naf{% endblock %}
 {% block content %}
-<div class="page-heading">
-  <h1>Informes</h1>
+<section class="hero" aria-labelledby="titulo">
+  <p class="eyebrow">Radar de noticias</p>
+  <h1 id="titulo">Informes</h1>
   <p>Genera un informe a partir de tus fuentes y escúchalo con su transcripción.</p>
-</div>
+  <ul class="stats" aria-label="Resumen de informes">
+    <li class="stat"><span class="stat__value">{{ counts.total }}</span> <span class="stat__label">Informes</span></li>
+    <li class="stat"><span class="stat__value">{{ counts.ready }}</span> <span class="stat__label">Listos</span></li>
+    <li class="stat"><span class="stat__value">{{ counts.with_audio }}</span> <span class="stat__label">Con audio</span></li>
+  </ul>
+</section>
 
 {% if notice %}<p class="alert alert--ok" role="status">{{ notice }}</p>{% endif %}
 {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
 <div class="layout">
   <section class="card" aria-labelledby="crear">
-    <h2 id="crear">Crear un informe</h2>
+    <h2 id="crear" class="card__title"><span class="card__icon" aria-hidden="true">✦</span>Crear un informe</h2>
     <form method="post" action="/ui/reports" class="form">
       <fieldset>
         <legend>Periodo</legend>
@@ -57,17 +64,17 @@
   </section>
 
   <section class="card" aria-labelledby="historial">
-    <h2 id="historial">Historial reciente</h2>
+    <h2 id="historial" class="card__title"><span class="card__icon" aria-hidden="true">☰</span>Historial reciente</h2>
     {% if reports %}
     <ul class="report-list">
       {% for report in reports %}
       <li class="report-item">
         <a class="report-item__title" href="/reports/{{ report.report_id }}">{{ report.title }}</a>
         <p class="report-item__meta">
-          <span class="badge badge--{{ report.status }}">{{ status_labels.get(report.status, report.status) }}</span>
+          {{ status_badge(report.status, status_labels) }}
           <span>#{{ report.report_id }}</span>
           <span>{{ report.created_at | instant }}</span>
-          <span>{{ "Con audio" if report.has_audio else "Sin audio" }}</span>
+          <span>{{ "♪ Con audio" if report.has_audio else "Sin audio" }}</span>
         </p>
       </li>
       {% endfor %}

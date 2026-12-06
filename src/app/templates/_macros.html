@@ -1,0 +1,12 @@
+{#- Shared fragments (#64): a status never relies on color alone, and a kind
+    chip always prints its Spanish label. -#}
+{% set STATUS_SYMBOLS = {"ready": "✓", "no_news": "○", "failed": "✕", "draft": "✎"} %}
+
+{% macro status_badge(status, labels) -%}
+<span class="badge badge--{{ status }}"><span aria-hidden="true">{{ STATUS_SYMBOLS.get(status, "•") }}</span> {{ labels.get(status, status) }}</span>
+{%- endmacro %}
+
+{% macro kind_chip(pub_type) -%}
+{%- set kind = pub_type | kind -%}
+<span class="chip chip--{{ kind[0] }}">{{ kind[1] }}</span>
+{%- endmacro %}

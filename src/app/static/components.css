@@ -1,0 +1,272 @@
+/* Reusable components: cards, forms, buttons, alerts, badges, chips (#64). */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+  margin-bottom: var(--gap);
+}
+
+.card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  color: var(--on-accent);
+  font-size: 1rem;
+}
+
+/* Forms */
+.form fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.form legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.field label,
+.check label {
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.field input:hover {
+  border-color: var(--accent);
+}
+
+.field input:focus-visible {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+.check input {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--accent);
+}
+
+.form--inline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
+
+.form--inline .field {
+  margin-bottom: 0;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--on-accent);
+  text-decoration: none;
+  background: linear-gradient(120deg, var(--accent-2), var(--accent));
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button[disabled],
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--link);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  border-color: var(--accent);
+}
+
+/* Alerts */
+.alert {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border-inline-start: 4px solid currentcolor;
+  font-weight: 500;
+}
+
+.alert--ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.alert--error {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+/* Status badges: always a symbol and a label */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--kind-other-bg);
+  color: var(--kind-other-text);
+  white-space: nowrap;
+}
+
+.badge--ready,
+.badge--official {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.badge--no_news,
+.badge--draft {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.badge--failed {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.badge--thirdparty {
+  background: var(--kind-other-bg);
+  color: var(--kind-other-text);
+}
+
+/* Kind chips: color family plus the Spanish label */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg, var(--kind-other-bg));
+  color: var(--chip-text, var(--kind-other-text));
+}
+
+.chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--chip-dot, var(--kind-other));
+}
+
+.chip--release,
+.story--release {
+  --chip-bg: var(--kind-release-bg);
+  --chip-text: var(--kind-release-text);
+  --chip-dot: var(--kind-release);
+}
+
+.chip--news,
+.story--news {
+  --chip-bg: var(--kind-news-bg);
+  --chip-text: var(--kind-news-text);
+  --chip-dot: var(--kind-news);
+}
+
+.chip--research,
+.story--research {
+  --chip-bg: var(--kind-research-bg);
+  --chip-text: var(--kind-research-text);
+  --chip-dot: var(--kind-research);
+}
+
+.chip--analysis,
+.story--analysis {
+  --chip-bg: var(--kind-analysis-bg);
+  --chip-text: var(--kind-analysis-text);
+  --chip-dot: var(--kind-analysis);
+}
+
+.chip--other,
+.story--other {
+  --chip-bg: var(--kind-other-bg);
+  --chip-text: var(--kind-other-text);
+  --chip-dot: var(--kind-other);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
