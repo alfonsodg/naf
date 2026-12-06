@@ -9,10 +9,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
-- Reader design: `PUT /api/v1/reader/theme` gives the Miniflux reader the NAF
-  palette (tokens plus `static/reader.css`, light and dark) and an "Informes
-  NAF" menu link; NAF shows a "Lector" link. New settings `NAF_PUBLIC_URL` and
-  `NAF_READER_PUBLIC_URL` (#65).
+- Single frontend (decision 11): NAF now reads, stars, marks read, and manages
+  sources (add, import a URL list or OPML, export, refresh, pause, resume,
+  delete with confirmation). New `/read` and `/read/{id}` pages; the entry API
+  accepts `starred` and adds `POST /api/v1/entries/mark-all-read`. Entry content
+  is sanitized with `nh3`. Miniflux is an internal engine with no hostname; the
+  #65 reader theme, `NAF_PUBLIC_URL` and `NAF_READER_PUBLIC_URL` are removed (#66).
 - Web interface redesign: vibrant editorial theme with a gradient header and
   hero, report counters on the home page, a color per publication type on
   stories and chips, status badges with symbols, source health dots, and

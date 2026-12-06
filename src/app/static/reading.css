@@ -1,0 +1,184 @@
+/* Reading list, entry view, source actions, and form controls the single
+   frontend adds (#66). Colors come from tokens.css only. */
+
+.hero--compact {
+  padding-block: clamp(1.1rem, 3vw, 1.6rem);
+}
+
+.hero--compact h1 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+}
+
+/* Form controls beyond text inputs */
+.field select,
+.field textarea,
+.field input[type="file"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--accent);
+}
+
+/* Filters */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.filters .field {
+  margin-bottom: 0;
+}
+
+.filters__search {
+  grid-column: 1 / -1;
+}
+
+.filters__actions,
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  margin-bottom: var(--gap);
+}
+
+.toolbar form,
+.entry-card__actions form,
+.row-actions form {
+  margin: 0;
+}
+
+/* Entry list */
+.entry-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 var(--gap);
+  padding: 0;
+  list-style: none;
+}
+
+.entry-card {
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 5px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.entry-card--read {
+  border-inline-start-color: var(--border);
+}
+
+.entry-card--read .entry-card__title {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.entry-card__title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.entry-card__title:hover {
+  text-decoration: underline;
+}
+
+.entry-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin: 0.4rem 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.entry-card__actions,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--muted);
+}
+
+/* Entry view */
+.entry {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+.entry .hero .report__meta {
+  color: var(--header-text);
+}
+
+.entry__content {
+  font-size: 1.05rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.entry__content img,
+.entry__content video {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.entry__content pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.entry__content > :last-child {
+  margin-bottom: 0;
+}
+
+.entry video,
+.entry audio {
+  width: 100%;
+}
+
+/* Destructive actions: always a text label, never color alone */
+.button--danger {
+  background: var(--error-text);
+  color: var(--error-bg);
+}
+
+.link-button--danger {
+  color: var(--error-text);
+  border-color: var(--error-bg);
+}
+
+.card--danger {
+  border-top: 4px solid var(--error-text);
+}

@@ -135,8 +135,8 @@ Capabilities and licenses must be re-verified before adopting a dependency.
   hiding that there are several publications.
 - Optional enricher for AI/models: detect releases, updates, creators, and primary
   evidence.
-- Reuse the reader interface/services for RSS tasks; add a lightweight own screen
-  to request reports, listen, review sources, and browse history.
+- Reuse the reader services for RSS tasks behind one NAF interface that reads,
+  manages sources, requests reports, plays audio, and browses history (decision 11).
 - Spanish script with links and attribution to sources. For AI, official
   announcement, research, and third-party analysis are distinguished.
 - Spanish audio synthesis by blocks, player, and file download; transcript
@@ -299,10 +299,9 @@ complexity. Separate internal interfaces so workers can be extracted later.
 
 ### Components
 
-1. **User experience:** initially reuse the Miniflux UI/API to manage feeds, read,
-   search, and organize; add a small complementary application to launch reports,
-   show citations, and play audio. Do not build a second complete reader in the
-   MVP.
+1. **User experience:** one frontend, NAF (decision 11). It covers reading,
+   search, starring, feed management, reports, citations, and audio; Miniflux is
+   the feed engine behind its API and has no interface of its own in the product.
 2. **Source/adapters catalog:** a common contract to run a query, return
    normalized entries, and report errors/retries.
 3. **Scheduler/worker:** periodic ingestion and asynchronous report/audio tasks.
@@ -329,9 +328,8 @@ complexity. Separate internal interfaces so workers can be extracted later.
   domain extensions (such as model tracking). It must not re-implement the general
   catalog if the chosen OSS reader already provides it. The UI consumes the reader
   and the report component.
-- **RSS/UI:** reuse Miniflux as the main reader (interface and service) to manage,
-  read, search, mark, and organize feeds; the own application is complementary and
-  focused on reports/audio. Integrate through the documented API, never by
+- **RSS/UI:** reuse Miniflux as the feed engine (polling, parsing, storage, search)
+  and drive it from the NAF interface, which is the only frontend (decision 11). Integrate through the documented API, never by
   accessing its tables. If article-level categories or collections are missing,
   add only that thin layer in the complement. Sources without native feeds/APIs
   use small adapters; RSSHub remains a fallback.
@@ -659,7 +657,7 @@ week of observation. Minimum metrics:
 
 ## 17. Approved decisions
 
-The owner approved all ten decisions on 2026-10-18. They are recorded here
+The owner approved decisions 1 to 10 on 2026-10-18 and decision 11 on 2026-12-06. They are recorded here
 because the plan requires the decisions to live in the startup issue or a
 document; issue #2 carries the same record. Values are binding for the MVP and
 may only change through an explicit new decision.
@@ -676,6 +674,7 @@ may only change through an explicit new decision.
 | 8 | Retention | Keep metadata and URLs; avoid full-body copies by default; immutable report and audio editions with configurable cleanup. Window: 90 days after an entry is read (180 for unread entries), cleanup every 24 h. Per cited story NAF keeps the entry id, URL, title, and author it already stores; it never mirrors full bodies |
 | 9 | Feedly API | Not a dependency of the MVP. Optional future integration only. |
 | 10 | Automatic delivery | Explicit user request only. No email, Telegram, push, or per-user RSS in the MVP. |
+| 11 | Single frontend (2026-12-06) | The product is past the MVP. NAF is the only interface: reading, starring, feed management, reports, and audio. Miniflux stays as the internal feed engine, reached only through its API and never published. Supersedes the "reuse the Miniflux UI" part of component 1. |
 
 Consequences worth stating, because they constrain later work:
 
@@ -690,6 +689,9 @@ Consequences worth stating, because they constrain later work:
   content it owns; NAF keeps, per cited story, the entry id, URL, title, and
   author captured when the report was written, so a citation stays identifiable
   after the entry is archived, though its body is not reproducible from NAF.
+- Decision 11 makes the reading pages NAF's responsibility. The engine's own
+  settings that NAF does not expose (filter rules, per-feed user agent, keyboard
+  shortcuts) are reached through an SSH tunnel to its loopback port.
 - Decision 10 forbids scheduling. Report generation is user-triggered only, so no
   background job may be introduced without revisiting this row.
 

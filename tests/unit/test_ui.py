@@ -266,7 +266,8 @@ def test_sources_render_the_feeds_with_category_and_last_check(session: Session,
     assert "OpenAI" in response.text
     assert "Inteligencia artificial" in response.text
     assert "https://openai.test/rss" in response.text
-    assert "2026-11-24T10:00:00Z" in response.text
+    # Rendered in the display zone since #66, like every other date on the pages.
+    assert "24/11/2026 10:00 UTC" in response.text
     assert "Activa" in response.text
 
 

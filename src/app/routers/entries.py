@@ -3,14 +3,14 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Path, Query
+from fastapi import APIRouter, Path, Query
 
 from app.core.exceptions import MinifluxAPIError
-from app.routers.feeds import LimitQuery, PageQuery, SessionDep, _client, _unavailable, _utc
+from app.routers.feeds import LimitQuery, PageQuery, SessionDep, _client, _invalid, _unavailable, _utc
+from app.schemas.entries import EntryUpdateRequest, MarkAllReadRequest
 from app.services.collector import normalize_entry
 from app.services.feed_folders import FeedFolderStore
-from app.services.folder_entries import merged_page
-from app.services.folder_lookup import feed_ids_for_folders
+from app.services.reading import EntryQuery, entries_page, mark_all_read, set_starred
 
 router = APIRouter()
 
@@ -53,44 +53,21 @@ async def list_entries(
     their entries: it combines with the other filters, an unknown folder answers
     an empty page, and pagination happens in NAF after the merge.
     """
-    offset = (page - 1) * per_page
-    reader = _client()
+    query = EntryQuery(
+        folders=folder,
+        feed_id=feed_id,
+        category_id=category_id,
+        search=search,
+        read=read,
+        starred=starred,
+        published_after=_utc(published_after),
+        published_before=_utc(published_before),
+        tags=tags,
+    )
     try:
-        if folder:
-            feed_ids = await feed_ids_for_folders(
-                reader,
-                FeedFolderStore(session),
-                folder,
-                feed_id=feed_id,
-                category_id=category_id,
-            )
-            entries, total = await merged_page(
-                reader,
-                feed_ids,
-                limit=per_page,
-                offset=offset,
-                search=search,
-                read=read,
-                starred=starred,
-                published_after=_utc(published_after),
-                published_before=_utc(published_before),
-                tags=tags,
-            )
-            data = entries
-        else:
-            entries, total = await reader.get_entries_page(
-                feed_id=feed_id,
-                category_id=category_id,
-                limit=per_page,
-                offset=offset,
-                search=search,
-                read=read,
-                starred=starred,
-                published_after=_utc(published_after),
-                published_before=_utc(published_before),
-                tags=tags,
-            )
-            data = [normalize_entry(entry) for entry in entries]
+        data, total = await entries_page(
+            _client(), FeedFolderStore(session), query, limit=per_page, offset=(page - 1) * per_page
+        )
     except MinifluxAPIError as exc:
         raise _unavailable(exc) from exc
 
@@ -117,13 +94,28 @@ async def read_entry(entry_id: Annotated[int, Path(ge=1)]) -> dict[str, Any]:
 
 
 @router.patch("/entries/{entry_id}")
-async def update_entry(
-    entry_id: Annotated[int, Path(ge=1)],
-    status: Annotated[str, Body(embed=True, pattern="^(read|unread)$")],
-) -> dict[str, Any]:
-    """Update the read status of one entry."""
+async def update_entry(entry_id: Annotated[int, Path(ge=1)], payload: EntryUpdateRequest) -> dict[str, Any]:
+    """Set the read status, the star, or both, of one entry."""
+    if payload.status is None and payload.starred is None:
+        raise _invalid("ENTRY_UPDATE_EMPTY", "at least one of status or starred is required")
+    reader = _client()
+    data: dict[str, Any] = {"entry_id": entry_id}
     try:
-        updated = await _client().update_entries_status([entry_id], status)
+        if payload.status is not None:
+            data["status"] = payload.status
+            data["updated"] = await reader.update_entries_status([entry_id], payload.status)
+        if payload.starred is not None:
+            data["starred"] = await set_starred(reader, entry_id, payload.starred)
     except MinifluxAPIError as exc:
         raise _unavailable(exc) from exc
-    return {"data": {"entry_id": entry_id, "status": status, "updated": updated}}
+    return {"data": data}
+
+
+@router.post("/entries/mark-all-read")
+async def mark_entries_read(payload: MarkAllReadRequest) -> dict[str, Any]:
+    """Mark every entry of a feed, a category, or the whole account as read."""
+    try:
+        scope = await mark_all_read(_client(), feed_id=payload.feed_id, category_id=payload.category_id)
+    except MinifluxAPIError as exc:
+        raise _unavailable(exc) from exc
+    return {"data": scope}

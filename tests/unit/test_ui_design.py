@@ -24,7 +24,7 @@ from app.routers.ui_theme import report_counts, story_kind
 
 STATIC = Path(__file__).resolve().parents[2] / "src" / "app" / "static"
 TEMPLATES = STATIC.parent / "templates"
-STYLESHEETS = ("tokens.css", "base.css", "layout.css", "components.css", "pages.css")
+STYLESHEETS = ("tokens.css", "base.css", "layout.css", "components.css", "pages.css", "reading.css")
 KINDS = ("release", "news", "research", "analysis", "other")
 TEXT_PAIRS = [
     ("text", "bg"),

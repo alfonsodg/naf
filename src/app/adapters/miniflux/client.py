@@ -179,10 +179,22 @@ class MinifluxClient(FeedReader):
         response = await self._request("GET", "/v1/me")
         return cast(dict[str, Any], response.json())
 
-    async def update_user(self, user_id: int, fields: dict[str, Any]) -> dict[str, Any]:
-        """Send only the given settings of one user; the reader keeps the rest."""
-        response = await self._request("PUT", f"/v1/users/{user_id}", json_body=fields)
-        return cast(dict[str, Any], response.json())
+    async def toggle_bookmark(self, entry_id: int) -> bool:
+        """Flip the star of one entry; the reader has no explicit set."""
+        response = await self._request("PUT", f"/v1/entries/{entry_id}/bookmark")
+        return response.status_code < httpx.codes.BAD_REQUEST
+
+    async def mark_feed_read(self, feed_id: int) -> None:
+        """Mark every entry of one feed as read."""
+        await self._request("PUT", f"/v1/feeds/{feed_id}/mark-all-as-read")
+
+    async def mark_category_read(self, category_id: int) -> None:
+        """Mark every entry of one category as read."""
+        await self._request("PUT", f"/v1/categories/{category_id}/mark-all-as-read")
+
+    async def mark_user_read(self, user_id: int) -> None:
+        """Mark every entry of one user as read."""
+        await self._request("PUT", f"/v1/users/{user_id}/mark-all-as-read")
 
     async def export_opml(self) -> str:
         """Export all subscriptions as OPML."""

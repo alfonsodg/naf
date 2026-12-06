@@ -24,6 +24,7 @@ from app.core.ports.report_generator import ReportGenerator
 from app.core.ports.storage import AudioStorage
 from app.core.ports.tts import TTSProvider
 from app.db.session import get_session
+from app.routers.ui_reading_support import SOURCE_ACTION_ERRORS, SOURCE_NOTICES, classified_count, folders_by_url
 from app.routers.ui_support import (
     FormError,
     batch_limit,
@@ -68,6 +69,7 @@ SOURCE_ERRORS = {
     "classify-limit": "Indica cuántas novedades clasificar, entre 1 y 20.",
     "classify-reader": "No se pudo leer el lote de novedades del lector de fuentes. "
     "Comprueba que Miniflux esté disponible y vuelve a intentarlo.",
+    **SOURCE_ACTION_ERRORS,
 }
 
 
@@ -256,7 +258,7 @@ async def sources(request: Request, session: SessionDep) -> Response:
         return render(
             request, "sources.html", {"feeds": [], "notice": notice, "error": error or READER_ERROR}, status_code=502
         )
-    folders = _folders_by_url(FeedFolderStore(session).list_folders())
+    folders = folders_by_url(FeedFolderStore(session).list_folders())
     for feed in feeds:
         feed["folders"] = folders.get(feed["url"], [])
     return render(request, "sources.html", {"feeds": feeds, "notice": notice, "error": error})
@@ -284,35 +286,22 @@ async def classify_backlog(request: Request, session: SessionDep) -> Response:
 
 def _source_message(request: Request) -> tuple[str | None, str | None]:
     """Translate the fixed notice and error codes the sources page may carry."""
-    notice: str | None = None
-    if request.query_params.get("notice") == "folders":
+    code_notice = request.query_params.get("notice", "")
+    notice: str | None = SOURCE_NOTICES.get(code_notice)
+    if code_notice == "folders":
         notice = "Carpetas guardadas."
+    if code_notice == "added":
+        notice = f"Se añadieron {classified_count(request.query_params.get('count'))} fuentes."
     if request.query_params.get("notice") == "classified":
-        count = _classified_count(request.query_params.get("classified"))
+        count = classified_count(request.query_params.get("classified"))
         notice = f"Se clasificaron {count} novedades." if count > 0 else "No había novedades pendientes de clasificar."
     code = request.query_params.get("error", "")
     error = SOURCE_ERRORS.get(code)
     if code == "classify":
-        count = _classified_count(request.query_params.get("classified"))
+        count = classified_count(request.query_params.get("classified"))
         if count > 0:
             error = f"Se clasificaron {count} novedades antes del fallo. {CLASSIFICATION_ERROR}"
     return notice, error
-
-
-def _folders_by_url(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """Group the stored folder rows by the feed URL they belong to."""
-    grouped: dict[str, list[str]] = {}
-    for row in rows:
-        grouped.setdefault(str(row["feed_url"]), []).append(str(row["folder"]))
-    return grouped
-
-
-def _classified_count(value: str | None) -> int:
-    """Read how many entries a redirect reports as classified."""
-    try:
-        return max(0, int(value or "0"))
-    except ValueError:
-        return 0
 
 
 def _sources_redirect(query: str) -> RedirectResponse:
