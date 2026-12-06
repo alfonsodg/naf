@@ -8,7 +8,7 @@
   padding: clamp(1.4rem, 4vw, 2.4rem);
   margin-bottom: var(--gap);
   border-radius: calc(var(--radius) * 1.4);
-  background: linear-gradient(125deg, var(--header-from), var(--header-to) 60%, var(--accent-2));
+  background: linear-gradient(125deg, var(--header-from), var(--header-to) 60%, var(--hero-end));
   color: var(--header-text);
   box-shadow: var(--shadow-lift);
 }

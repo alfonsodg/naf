@@ -21,6 +21,7 @@
   --header-from: #312e81;
   --header-to: #6d28d9;
   --header-text: #ffffff;
+  --hero-end: #4338ca;
   --focus: #c2410c;
 
   /* Status */
@@ -76,6 +77,7 @@
     --header-from: #1e1b4b;
     --header-to: #4c1d95;
     --header-text: #ffffff;
+    --hero-end: #3730a3;
     --focus: #fbbf24;
 
     --ok-bg: #12301f;

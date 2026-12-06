@@ -37,6 +37,7 @@ TEXT_PAIRS = [
     ("on-accent", "accent-2"),
     ("header-text", "header-from"),
     ("header-text", "header-to"),
+    ("header-text", "hero-end"),
     ("ok-text", "ok-bg"),
     ("warn-text", "warn-bg"),
     ("error-text", "error-bg"),
