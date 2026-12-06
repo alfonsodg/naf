@@ -160,6 +160,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- A `since_last` report no longer skips entries when the period holds more than
+  the selection cap: the reader is queried oldest first with an explicit order,
+  the cap keeps the oldest entries, and the edition `meta` records
+  `matched_count` and `omitted_count` (#60).
 - Feed addresses are pinned to IPv4 when the host resolves to both families.
   Sorting addresses as text put `2001:…` before `64.…`, and a container without
   an IPv6 route reported reachable feeds as `http_error` (#44).

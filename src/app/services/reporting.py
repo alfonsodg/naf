@@ -59,7 +59,7 @@ class ReportService:
         period = self._period(request)
         filters = _filters(request)
         limit = min(request.max_entries or self.settings.report_max_entries, self.settings.report_max_entries)
-        entries = await select_entries(
+        selection = await select_entries(
             self.reader,
             request,
             period.start,
@@ -67,6 +67,7 @@ class ReportService:
             limit,
             FeedFolderStore(self.session),
         )
+        entries = selection.entries
         if not entries:
             return self._store_no_news(period, filters)
         try:
@@ -74,9 +75,9 @@ class ReportService:
             if not self.generator.validate_citations(generated, entries):
                 raise CitationValidationError("the report carries a claim with no source entry")
         except (ReportGenerationError, CitationValidationError) as exc:
-            self._store_failed(period, filters, entries, exc)
+            self._store_failed(period, filters, entries, exc, selection.omitted)
             raise
-        return self._store_ready(period, filters, entries, generated)
+        return self._store_ready(period, filters, entries, generated, selection.omitted)
 
     @classmethod
     def list_reports(cls, session: Session, page: int, per_page: int) -> tuple[list[Digest], int]:
@@ -142,6 +143,7 @@ class ReportService:
         filters: dict[str, Any],
         entries: list[dict[str, Any]],
         generated: GeneratedDigest,
+        omitted: int = 0,
     ) -> Digest:
         """Persist a generated edition with its stories, claims, and citations."""
         newest = published_at(entries[0]) if entries else None
@@ -154,7 +156,7 @@ class ReportService:
             entry_ids=_entry_ids(entries),
             cursor=newest.isoformat() if newest is not None else None,
             version=generated.version,
-            meta=self._meta(len(entries), generated.usage),
+            meta=self._meta(len(entries), generated.usage, omitted),
             status="ready",
         )
         row.stories = [
@@ -181,6 +183,7 @@ class ReportService:
         filters: dict[str, Any],
         entries: list[dict[str, Any]],
         exc: Exception,
+        omitted: int = 0,
     ) -> Digest:
         """Persist the failed edition with a redacted reason, then let the caller answer 502."""
         return self._store(
@@ -193,7 +196,7 @@ class ReportService:
                 entry_ids=_entry_ids(entries),
                 cursor=None,
                 version=PROMPT_VERSION,
-                meta=self._meta(len(entries)),
+                meta=self._meta(len(entries), omitted=omitted),
                 status="failed",
                 error_summary=_redact(str(exc), self.settings.llm_api_key),
             )
@@ -205,12 +208,14 @@ class ReportService:
         self.session.commit()
         return row
 
-    def _meta(self, entry_count: int, usage: dict[str, int] | None = None) -> dict[str, Any]:
-        """Describe the generator and, when it ran, what it cost."""
+    def _meta(self, entry_count: int, usage: dict[str, int] | None = None, omitted: int = 0) -> dict[str, Any]:
+        """Describe the generator, the selection cap, and, when it ran, what it cost."""
         meta: dict[str, Any] = {
             "model": self.settings.llm_model,
             "prompt_version": PROMPT_VERSION,
             "entry_count": entry_count,
+            "omitted_count": omitted,
+            "matched_count": entry_count + omitted,
         }
         meta.update(usage_meta(usage or {}, self.settings))
         return meta

@@ -176,6 +176,8 @@ def test_a_report_is_served_and_stored_with_its_stories(session: Session, wire: 
         "model": "report-model",
         "prompt_version": "1.1",
         "entry_count": 2,
+        "omitted_count": 0,
+        "matched_count": 2,
         "prompt_tokens": 0,
         "completion_tokens": 0,
         "total_tokens": 0,

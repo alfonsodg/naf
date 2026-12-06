@@ -286,6 +286,11 @@ citations, stores it, and returns the edition. The selection accepts a period
 `since_last`, which starts after the newest saved cursor so nothing is reported
 twice unless asked.
 
+When a period holds more entries than the cap (`NAF_REPORT_MAX_ENTRIES`), the
+report keeps the oldest ones, so the cursor stops at the newest entry kept and
+the next `since_last` report starts with the entries this one left out. The
+edition `meta` records `matched_count`, `entry_count`, and `omitted_count`.
+
 - Every story carries its claims and the citations that support them; the
   adapter fills each citation's URL, title, and author from the stored entry, so
   the model cannot invent them. One repair attempt is allowed before the edition
