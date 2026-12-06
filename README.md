@@ -162,7 +162,7 @@ metadata; errors use the documented envelope
 | `GET` | `/api/v1/opml/export` | Export subscriptions as OPML |
 | `POST` | `/api/v1/opml/import` | Deprecated: stores the OPML without validating its feeds |
 | `POST` | `/api/v1/collect` | Run one pass, optionally from a publication cutoff |
-| `PUT` | `/api/v1/reader/theme` | Give the Miniflux reader the NAF design and a link back to NAF |
+| `POST` | `/api/v1/entries/mark-all-read` | Mark a feed, a category, or every entry as read |
 | `POST` | `/api/v1/reports` | Generate and store one cited report, selecting feeds, folders, or categories |
 | `GET` | `/api/v1/reports` | List the stored reports, newest first |
 | `GET` | `/api/v1/reports/{report_id}` | One report with its stories and citations |
@@ -336,18 +336,28 @@ without walking the full reader history.
 
 ## Web interface
 
-The same process renders the complementary screens the product plan requires
-(decision 3, "web only"); it is not a second deployment, and the browser never
-talks to Miniflux directly. The pages call the same `ReportService`,
+The same process renders the only frontend (decisions 3 and 11); it is not a
+second deployment, and the browser never talks to Miniflux directly. The pages call the same `ReportService`,
 `AudioService`, and reader adapter as the API.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| `GET` | `/read` | Reading list: search, feed, category, folder, status, starred, pages |
+| `GET` | `/read/{entry_id}` | One entry: sanitized content, enclosures, tags, related coverage |
+| `POST` | `/ui/entries/{entry_id}/status` | Mark one entry read or unread |
+| `POST` | `/ui/entries/{entry_id}/star` | Star or unstar one entry |
+| `POST` | `/ui/entries/mark-all-read` | Mark the current feed, category, or everything as read |
 | `GET` | `/` | Report history and the report creation form |
 | `POST` | `/ui/reports` | Generate one report and redirect to its edition |
 | `GET` | `/reports/{report_id}` | Report, citations, audio player, and synced transcript |
 | `POST` | `/ui/reports/{report_id}/audio` | Synthesize the spoken edition and redirect back |
-| `GET` | `/sources` | Feeds with their category and last check |
+| `GET` | `/sources` | Feeds with category, folders, last check, and their actions |
+| `POST` | `/ui/feeds` | Validate and add one feed |
+| `POST` | `/ui/feeds/intake` | Import a pasted URL list or an uploaded OPML file |
+| `POST` | `/ui/feeds/{feed_id}/refresh` | Ask the engine to poll one feed now |
+| `POST` | `/ui/feeds/{feed_id}/pause` | Pause or resume one feed; its entries are kept |
+| `GET` | `/sources/{feed_id}/delete` | Confirmation that states the entries are deleted too |
+| `POST` | `/ui/feeds/{feed_id}/delete` | Delete one feed after the confirmation |
 | `POST` | `/ui/classify` | Classify the newest pending entries and redirect to the sources page |
 | `GET` | `/static/*` | Stylesheets and the vanilla-JS player |
 
@@ -370,15 +380,11 @@ label, so color never carries meaning alone. `tests/unit/test_ui_design.py`
 checks that every text pair reaches WCAG AA 4.5:1 and every accent 3:1 in both
 themes, and that no stylesheet loads anything from the network.
 
-There are two interfaces on purpose: Miniflux stays the reader (subscriptions,
-reading, search, read state) and NAF adds reports, citations, and audio, as the
-product plan decides. They share one design: `PUT /api/v1/reader/theme` sets the
-reader user's theme to `system_sans_serif` and its custom stylesheet to
-`tokens.css` followed by `static/reader.css`, which maps Miniflux's custom
-properties to the NAF tokens and declares no color of its own. The same call
-adds an "Informes NAF" link to the reader menu when `NAF_PUBLIC_URL` is set, and
-the NAF navigation shows "Lector" when `NAF_READER_PUBLIC_URL` is set. Run it
-after each deployment that changes the stylesheets; it is idempotent.
+NAF is the only frontend (decision 11). Miniflux polls, parses, and stores the
+feeds, and NAF drives it through its API; the reader has no public hostname.
+Entry content is sanitized again with `nh3` before it is rendered, and every
+action is a form post that redirects to a local page, so the pages work without
+JavaScript.
 
 ## Documentation
 

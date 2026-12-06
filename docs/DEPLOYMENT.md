@@ -63,7 +63,7 @@ through `NAF_MINIFLUX_URL`.
 | Deployment | `NAF_MINIFLUX_BASE_URL` |
 | --- | --- |
 | Local compose | `http://localhost:8080` (default) |
-| Hosted behind the host Nginx | `https://reader.<service>.apulab.info` |
+| Hosted (engine only, decision 11) | `http://localhost:<NAF_MINIFLUX_PORT>`, reached through an SSH tunnel |
 
 The NAF API keeps its own loopback publication: publishing the reader does not publish
 the API, which has no authentication layer of its own. The edge proxy below is the
@@ -111,30 +111,27 @@ the stack on loopback; no compose port is published on a public interface.
 | Hostname | Host Nginx forwards to | Guard |
 | --- | --- | --- |
 | `<service>.apulab.info` | `127.0.0.1:<NAF_PROXY_PORT>`, the compose `proxy` | HTTP Basic auth in the proxy; `/health` open |
-| `reader.<service>.apulab.info` | `127.0.0.1:<NAF_MINIFLUX_PORT>`, Miniflux | Miniflux login |
 
 Both compose port variables accept an address, so the loopback binding is a
 deployment value: `NAF_PROXY_PORT=127.0.0.1:8073` and
-`NAF_MINIFLUX_PORT=127.0.0.1:8074`, inside the 8020-8990 backend range. Set
-`NAF_MINIFLUX_BASE_URL` to the reader hostname so its links and cookies match.
+`NAF_MINIFLUX_PORT=127.0.0.1:8074`, inside the 8020-8990 backend range. Miniflux
+gets no hostname: NAF is the only frontend (decision 11), and the engine's own
+settings are reached with `ssh -L 8074:127.0.0.1:8074 <host>`.
 
 Steps, in order:
 
-1. Create a DNS-only A record per hostname through the Cloudflare API with
+1. Create a DNS-only A record for the hostname through the Cloudflare API with
    `CF_API_KEY` and `CF_API_EMAIL`; never by hand and never with the values in a
    tracked file.
 2. Rebind the two ports to loopback and restart `proxy` and `miniflux`.
 3. Enable an HTTP site that serves `/.well-known/acme-challenge/` from the
-   certbot webroot and redirects everything else, then issue one certificate per
-   hostname with `certbot certonly --webroot`.
-4. Add the two TLS servers with a request limit and a 300 s read timeout for
+   certbot webroot and redirects everything else, then issue the certificate
+   with `certbot certonly --webroot`.
+4. Add the TLS server with a request limit and a 300 s read timeout for
    report generation and audio synthesis; run `nginx -t` and reload, never
    restart, because the host Nginx serves other projects too.
 5. Verify: `http://` answers 301, `https://<service>.apulab.info/health` 200,
-   any other path 401 without credentials, and the reader `/healthcheck` `OK`.
-6. Set `NAF_PUBLIC_URL=https://<service>.apulab.info` and apply the shared
-   design to the reader: `curl -X PUT http://127.0.0.1:<NAF_PORT>/api/v1/reader/theme`.
-   Repeat after any image that changes the stylesheets.
+   and any other path 401 without credentials.
 
 The renewal is the host's certbot timer. The site file lives on the host and is
 not tracked, because it carries the host's hostnames and ports.
@@ -231,8 +228,8 @@ it, because the container never receives the variable.
 | `NAF_TTS_PRONUNCIATION_FILE` | empty | JSON object of written term to spoken form; the transcript keeps the written text and the asset version records `+dict.<tag>` |
 | `NAF_MODELS_DIR` | `/opt/naf/models` | Host directory mounted read-only at `/models` |
 | `NAF_DISPLAY_TIMEZONE` | `UTC` | Zone the interface prints; the API keeps UTC |
-| `NAF_PUBLIC_URL` | empty | Browser address of NAF; the reader menu links back to it |
-| `NAF_READER_PUBLIC_URL` | `NAF_MINIFLUX_BASE_URL` | Browser address of the reader; the NAF navigation links to it |
+| `NAF_MARK_READ_ON_VIEW` | `true` | Mark an entry read when its page is opened |
+| `NAF_READING_PAGE_SIZE` | `30` | Entries per page in the reading list |
 | `NAF_LLM_INPUT_USD_PER_1K` | `0` | Price per 1,000 prompt tokens; zero leaves the reported cost at zero |
 | `NAF_LLM_OUTPUT_USD_PER_1K` | `0` | Price per 1,000 completion tokens |
 | `NAF_EDITION_RETENTION_DAYS` | `90` | Window the manual edition cleanup uses |
