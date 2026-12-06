@@ -5,7 +5,9 @@ from typing import Any
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from tests.reading_fixtures import ReadingReader, raw_entry
+from sqlalchemy.orm import Session
+from tests.reading_fixtures import ReadingReader, raw_entry, raw_feed
+from tests.unit.test_ui_design import session  # noqa: F401
 
 from app.adapters.miniflux.client import MinifluxClient
 from app.main import app
@@ -124,3 +126,18 @@ def test_mark_all_read_route_reports_its_scope(reader: ReadingReader) -> None:
     assert response.status_code == 200
     assert response.json()["data"] == {"scope": "feed", "id": 3}
     assert ("mark_feed_read", 3) in reader.calls
+
+
+async def test_a_folder_selection_also_asks_each_feed_for_the_newest(session: Session) -> None:  # noqa: F811
+    """Each feed of the folder is read newest first before the merge."""
+    from app.services.feed_folders import FeedFolderStore
+    from app.services.reading import EntryQuery, entries_page
+
+    store = FeedFolderStore(session)
+    store.record("https://alpha.test/rss", ["IA"])
+    reader = ReadingReader([raw_entry(1)], [raw_feed(1, feed_url="https://alpha.test/rss")])
+
+    await entries_page(reader, store, EntryQuery(folders=["IA"], newest_first=True), limit=10, offset=0)
+
+    sent = next(argument for name, argument in reader.calls if name == "get_entries_page")
+    assert sent["order"] == "published_at" and sent["direction"] == "desc"

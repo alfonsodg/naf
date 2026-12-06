@@ -124,3 +124,11 @@ def test_the_second_interface_support_is_gone() -> None:
 
     assert client.put("/api/v1/reader/theme").status_code in (404, 405)
     assert not (static / "reader.css").exists()
+
+
+def test_the_last_check_is_shown_in_the_display_zone(session: Session, reader: ReadingReader) -> None:  # noqa: F811
+    """The reader's ISO timestamp is rendered like every other date."""
+    body = client.get("/sources").text
+
+    assert "23/11/2026 09:00" in body
+    assert "2026-11-23T09:00:00Z" not in body

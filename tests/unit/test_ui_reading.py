@@ -132,3 +132,11 @@ def test_marking_unread_from_the_entry_returns_to_the_list(session: Session, rea
 
     assert 'name="status" value="unread"' in form
     assert 'name="next" value="/read"' in form
+
+
+def test_the_reading_list_asks_for_the_newest_first(session: Session, reader: ReadingReader) -> None:  # noqa: F811
+    """The reader's default is insertion order, so the list sends an explicit one."""
+    client.get("/read")
+
+    sent = reader.calls[0][1]
+    assert sent["order"] == "published_at" and sent["direction"] == "desc"

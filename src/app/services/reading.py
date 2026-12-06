@@ -34,6 +34,7 @@ class EntryQuery:
     published_after: datetime | None = None
     published_before: datetime | None = None
     tags: list[str] | None = field(default=None)
+    newest_first: bool = False
 
 
 async def entries_page(
@@ -48,6 +49,8 @@ async def entries_page(
 
     A folder selection resolves the stored feed URLs to reader feeds and merges
     their entries in NAF, because the reader knows nothing about folders.
+    ``newest_first`` sends an explicit order, since the reader's default is the
+    order it stored the entries in.
     """
     filters: dict[str, Any] = {
         "search": query.search,
@@ -57,6 +60,8 @@ async def entries_page(
         "published_before": query.published_before,
         "tags": query.tags,
     }
+    if query.newest_first:
+        filters.update(order="published_at", direction="desc")
     if query.folders:
         feed_ids = await feed_ids_for_folders(
             reader, store, query.folders, feed_id=query.feed_id, category_id=query.category_id

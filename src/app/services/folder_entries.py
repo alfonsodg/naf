@@ -31,6 +31,8 @@ async def merged_page(
     published_after: datetime | None = None,
     published_before: datetime | None = None,
     tags: list[str] | None = None,
+    order: str | None = None,
+    direction: str | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Read the selected feeds up to the requested page and merge their entries.
 
@@ -56,6 +58,8 @@ async def merged_page(
             published_after=published_after,
             published_before=published_before,
             tags=tags,
+            order=order,
+            direction=direction,
         )
         merged.extend(normalize_entry(entry) for entry in entries)
         total += feed_total
@@ -73,8 +77,14 @@ async def _read_feed(
     published_after: datetime | None,
     published_before: datetime | None,
     tags: list[str] | None,
+    order: str | None = None,
+    direction: str | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Read one feed up to ``needed`` entries, in the reader's own page size."""
+    """Read one feed up to ``needed`` entries, in the reader's own page size.
+
+    Without an order the reader returns its insertion order; a caller that needs
+    the newest entries of each feed passes ``order`` and ``direction``.
+    """
     collected: list[dict[str, Any]] = []
     total = 0
     while len(collected) < needed:
@@ -89,6 +99,7 @@ async def _read_feed(
             published_after=published_after,
             published_before=published_before,
             tags=tags,
+            **({"order": order, "direction": direction} if order else {}),
         )
         collected.extend(entries)
         if len(entries) < size:

@@ -62,6 +62,7 @@ def list_filters(params: QueryParams) -> tuple[EntryQuery, dict[str, str], int]:
         search=state["search"] or None,
         read=STATUS_FILTERS[status],
         starred=True if state["starred"] else None,
+        newest_first=True,
     )
     return query, state, optional_int(params.get("page")) or 1
 

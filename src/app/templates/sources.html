@@ -84,7 +84,7 @@
           {{ feed.folders|join(", ") if feed.folders else "Sin carpetas" }}
           {% if feed.feed_id %}<a class="table-action" href="/sources/{{ feed.feed_id }}/folders">Editar</a>{% endif %}
         </td>
-        <td>{{ feed.checked_at or "Sin datos" }}</td>
+        <td>{{ feed.checked_at | instant }}</td>
         <td>
           <span class="dot dot--{{ 'paused' if feed.disabled else ('error' if feed.parsing_error_count else 'ok') }}">{{ "En pausa" if feed.disabled else "Activa" }}</span>
           {% if feed.parsing_error_count %} · {{ feed.parsing_error_count }} errores{% endif %}
