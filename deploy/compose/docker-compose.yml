@@ -99,6 +99,8 @@ services:
       NAF_LLM_MODEL: ${NAF_LLM_MODEL:-}
       NAF_LLM_TIMEOUT: ${NAF_LLM_TIMEOUT:-60}
       NAF_LLM_MAX_OUTPUT_TOKENS: ${NAF_LLM_MAX_OUTPUT_TOKENS:-4000}
+      # Reasoning models spend the output budget thinking unless told otherwise (#68).
+      NAF_LLM_REASONING_EFFORT: ${NAF_LLM_REASONING_EFFORT:-}
       NAF_REPORT_MAX_ENTRIES: ${NAF_REPORT_MAX_ENTRIES:-120}
       NAF_REPORT_DEFAULT_DAYS: ${NAF_REPORT_DEFAULT_DAYS:-7}
       # Spanish speech for a stored report. The models are mounted read-only

@@ -7,6 +7,7 @@ from typing import Any, cast
 import httpx
 from pydantic import BaseModel, field_validator
 
+from app.adapters.llm.chat import empty_reason, reasoning_fields
 from app.core.config import Settings
 from app.core.exceptions import CitationValidationError, ReportGenerationError
 from app.core.ports.report_generator import ReportGenerator
@@ -138,6 +139,7 @@ class OpenAIReportGenerator(ReportGenerator):
             "temperature": TEMPERATURE,
             "max_tokens": self._settings.llm_max_output_tokens,
             "response_format": {"type": "json_object"},
+            **reasoning_fields(self._settings.llm_reasoning_effort),
         }
         response = await self._post(payload)
         if response.status_code == 400:
@@ -153,7 +155,7 @@ class OpenAIReportGenerator(ReportGenerator):
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise ReportGenerationError("the report provider returned an unexpected response") from exc
         if not isinstance(content, str) or not content.strip():
-            raise ReportGenerationError("the report provider returned an empty completion")
+            raise ReportGenerationError(f"the report provider returned no answer: {empty_reason(data)}")
         raw_usage = data.get("usage")
         counts: dict[str, int] = {}
         if isinstance(raw_usage, dict):

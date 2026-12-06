@@ -221,6 +221,7 @@ it, because the container never receives the variable.
 | `NAF_LLM_MODEL` | empty | Model id; empty disables the report routes with `503` |
 | `NAF_LLM_TIMEOUT` | `120` | Seconds allowed for one completion |
 | `NAF_LLM_MAX_OUTPUT_TOKENS` | `6000` | Hard ceiling on the tokens one report may return |
+| `NAF_LLM_REASONING_EFFORT` | empty | Reasoning effort for reasoning models (`minimal`, `low`, `medium`, `high`); without it a model such as GLM 5.3 Flash can spend the whole output budget reasoning and answer nothing |
 | `NAF_REPORT_MAX_ENTRIES` | `40` | Largest selection sent to the model; bounds the per-report cost |
 | `NAF_REPORT_DEFAULT_DAYS` | `7` | Window used when a request names neither a period nor `since_last` |
 | `NAF_TTS_MODEL_PATH` | `/models/kokoro-v1.0.onnx` | Kokoro ONNX model; empty disables the audio routes with `503` |

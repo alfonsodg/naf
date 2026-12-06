@@ -58,6 +58,7 @@ def test_the_speech_engine_has_a_documented_default_configuration() -> None:
     assert settings.tts_language == "es-ES"
     assert settings.tts_speed == 1.0
     assert settings.tts_segment_pause_ms == 500
+    assert settings.llm_reasoning_effort == ""
     assert settings.tts_pronunciation_file == ""
     assert settings.tts_segment_retries == 2
     assert settings.tts_segment_retry_delay == 0.5
