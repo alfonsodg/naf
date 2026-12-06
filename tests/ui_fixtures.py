@@ -133,9 +133,11 @@ class FakeTTS:
 
     def __init__(self) -> None:
         self.error: Exception | None = None
+        self.calls: list[str] = []
 
     async def synthesize_segment(self, text: str, config: TTSConfig) -> AudioSegment:
         """Synthesize one segment or raise the configured failure."""
+        self.calls.append(text)
         if self.error is not None:
             raise self.error
         return self._segments([text])[0]
