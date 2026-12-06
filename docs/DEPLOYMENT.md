@@ -128,8 +128,11 @@ Steps, in order:
    certbot webroot and redirects everything else, then issue the certificate
    with `certbot certonly --webroot`.
 4. Add the TLS server with a request limit and a 300 s read timeout for
-   report generation and audio synthesis; run `nginx -t` and reload, never
-   restart, because the host Nginx serves other projects too.
+   report generation and audio synthesis. Serve `/static/` from its own
+   `location` with `expires 1h` and without `limit_req`: a page loads seven
+   stylesheets and scripts, and counting them made a fast navigation answer
+   `429` and render without styles. Run `nginx -t` and reload, never restart,
+   because the host Nginx serves other projects too.
 5. Verify: `http://` answers 301, `https://<service>.apulab.info/health` 200,
    and any other path 401 without credentials.
 
