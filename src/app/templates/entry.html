@@ -19,7 +19,8 @@
     <a class="link-button" href="/read">← Volver</a>
     <form method="post" action="/ui/entries/{{ entry.entry_id }}/status">
       <input type="hidden" name="status" value="{{ 'unread' if entry.status == 'read' else 'read' }}">
-      <input type="hidden" name="next" value="{{ here }}">
+      {#- Reopening the entry would mark it read again, so "unread" returns to the list. #}
+      <input type="hidden" name="next" value="{{ '/read' if entry.status == 'read' else here }}">
       <button type="submit" class="link-button">{{ "Marcar sin leer" if entry.status == "read" else "Marcar leída" }}</button>
     </form>
     <form method="post" action="/ui/entries/{{ entry.entry_id }}/star">

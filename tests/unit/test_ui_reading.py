@@ -123,3 +123,12 @@ def test_reader_dates_render_from_iso_text() -> None:
     assert format_instant("2026-11-23T09:00:00-05:00", "UTC") == "23/11/2026 14:00 UTC"
     assert format_instant("ayer", "UTC") == "ayer"
     assert format_instant("", "UTC") == "Sin datos"
+
+
+def test_marking_unread_from_the_entry_returns_to_the_list(session: Session, reader: ReadingReader) -> None:  # noqa: F811
+    """Coming back to the entry would mark it read again, so the unread action goes to the list."""
+    body = client.get("/read/2").text
+    form = body[body.index('action="/ui/entries/2/status"') :].split("</form>")[0]
+
+    assert 'name="status" value="unread"' in form
+    assert 'name="next" value="/read"' in form
