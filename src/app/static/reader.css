@@ -1,0 +1,219 @@
+/* Reader design (#65). Appended to tokens.css and applied to Miniflux as the
+   user stylesheet, so the reader and NAF share one palette in both themes.
+   The first block maps Miniflux's own custom properties to NAF tokens; the
+   rest restyles its header, lists, and controls. No color is declared here. */
+
+:root {
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --body-color: var(--text);
+  --body-background: var(--bg);
+  --hr-border-color: var(--border);
+  --title-color: var(--text);
+  --link-color: var(--link);
+  --link-focus-color: var(--focus);
+  --link-hover-color: var(--accent);
+  --link-visited-color: var(--link);
+
+  --header-list-border-color: transparent;
+  --header-link-color: var(--header-text);
+  --header-link-focus-color: var(--header-text);
+  --header-link-hover-color: var(--header-text);
+  --header-active-link-color: var(--accent-2);
+
+  --page-header-title-color: var(--text);
+  --page-header-title-border-color: var(--accent);
+  --logo-color: var(--header-text);
+  --logo-hover-color-span: var(--header-text);
+
+  --table-border-color: var(--border);
+  --table-th-background: var(--surface-2);
+  --table-th-color: var(--muted);
+  --table-tr-hover-background-color: var(--surface-2);
+  --table-tr-hover-color: var(--text);
+
+  --button-primary-border-color: transparent;
+  --button-primary-background: var(--accent);
+  --button-primary-color: var(--on-accent);
+  --button-primary-focus-border-color: var(--focus);
+  --button-primary-focus-background: var(--accent-2);
+
+  --input-border: 1.5px solid var(--border);
+  --input-background: var(--surface-2);
+  --input-color: var(--text);
+  --input-placeholder-color: var(--muted);
+  --input-focus-color: var(--text);
+  --input-focus-border-color: var(--accent);
+  --input-focus-box-shadow: 0 0 0 3px var(--kind-release-bg);
+
+  --alert-color: var(--warn-text);
+  --alert-background-color: var(--warn-bg);
+  --alert-border-color: var(--warn-bg);
+  --alert-success-color: var(--ok-text);
+  --alert-success-background-color: var(--ok-bg);
+  --alert-success-border-color: var(--ok-bg);
+  --alert-error-color: var(--error-text);
+  --alert-error-background-color: var(--error-bg);
+  --alert-error-border-color: var(--error-bg);
+  --alert-info-color: var(--kind-news-text);
+  --alert-info-background-color: var(--kind-news-bg);
+  --alert-info-border-color: var(--kind-news-bg);
+
+  --panel-background: var(--surface);
+  --panel-border-color: var(--border);
+  --panel-color: var(--text);
+  --pagination-link-color: var(--link);
+  --pagination-border-color: var(--border);
+
+  --category-color: var(--kind-news-text);
+  --category-background-color: var(--kind-news-bg);
+  --category-border-color: transparent;
+  --category-link-color: var(--kind-news-text);
+  --category-link-hover-color: var(--kind-news-text);
+
+  --item-border-color: var(--border);
+  --item-padding: 0.9rem 1rem;
+  --item-title-link-font-weight: 700;
+  --item-status-read-title-link-color: var(--muted);
+  --item-status-read-title-focus-color: var(--muted);
+  --item-meta-focus-color: var(--accent);
+  --item-meta-li-color: var(--muted);
+  --current-item-border-width: 2px;
+  --current-item-border-color: var(--accent);
+  --current-item-box-shadow: var(--shadow-lift);
+
+  --entry-header-border-color: var(--border);
+  --entry-header-title-link-color: var(--text);
+  --entry-content-color: var(--text);
+  --entry-content-code-color: var(--text);
+  --entry-content-code-background: var(--surface-2);
+  --entry-content-code-border-color: var(--border);
+  --entry-content-quote-color: var(--muted);
+  --entry-content-abbr-border-color: var(--muted);
+  --entry-content-aside-border-color: var(--border);
+  --entry-enclosure-border-color: var(--border);
+
+  --parsing-error-color: var(--warn-text);
+  --feed-parsing-error-background-color: var(--warn-bg);
+  --feed-parsing-error-border-style: solid;
+  --feed-parsing-error-border-color: var(--kind-analysis);
+  --feed-has-unread-background-color: var(--ok-bg);
+  --feed-has-unread-border-style: solid;
+  --feed-has-unread-border-color: var(--kind-research);
+  --category-has-unread-background-color: var(--ok-bg);
+  --category-has-unread-border-style: solid;
+  --category-has-unread-border-color: var(--kind-research);
+  --keyboard-shortcuts-li-color: var(--text);
+  --counter-color: var(--muted);
+}
+
+body {
+  background:
+    radial-gradient(60rem 30rem at 100% -10%, rgb(124 58 237 / 10%), transparent 70%),
+    var(--bg);
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Header: the NAF gradient bar with navigation pills */
+.header {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--header-from), var(--header-to));
+  box-shadow: var(--shadow-lift);
+}
+
+.header li {
+  border-radius: var(--radius-pill);
+}
+
+.header :is(a, summary, .logout-button) {
+  display: inline-block;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.header li :is(a, .logout-button):hover {
+  color: var(--header-text);
+  background: rgb(255 255 255 / 18%);
+}
+
+.header .active a {
+  color: var(--accent-2);
+  background: var(--surface);
+}
+
+.header :focus-visible {
+  outline-color: var(--header-text);
+}
+
+.logo a,
+.logo a span {
+  color: var(--header-text);
+  font-weight: 800;
+}
+
+/* Page titles */
+.page-header h1 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Entries and feeds as cards */
+.item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.item.current-item {
+  border-inline-start-width: 6px;
+  padding: var(--item-padding);
+}
+
+.item-status-read {
+  border-inline-start-color: var(--border);
+}
+
+.category {
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+/* Controls */
+.button,
+.button-primary {
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  min-height: 2.5rem;
+}
+
+.button-primary {
+  background: linear-gradient(120deg, var(--accent-2), var(--accent));
+}
+
+input[type="text"],
+input[type="url"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+select,
+textarea {
+  border-radius: var(--radius-sm);
+}
+
+/* Reading view */
+.entry-header h1 {
+  font-weight: 800;
+}
+
+.entry-content {
+  line-height: 1.7;
+}

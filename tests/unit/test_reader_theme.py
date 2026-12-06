@@ -1,6 +1,7 @@
 """The reader carries the NAF design and both interfaces link each other (#65)."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -152,3 +153,10 @@ def test_the_navigation_links_the_reader_only_when_configured(
 
     assert ('href="https://reader.example.test"' in body) is shown
     assert (">Lector<" in body) is shown
+
+
+def test_the_reader_mapping_declares_no_color_of_its_own() -> None:
+    """Every color comes from tokens.css, so both interfaces change together."""
+    mapping = (STATIC / "reader.css").read_text(encoding="utf-8")
+
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b", mapping)

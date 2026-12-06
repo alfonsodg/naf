@@ -62,6 +62,14 @@ class FeedReader(ABC):
         """Set the read status for one or more entries."""
 
     @abstractmethod
+    async def current_user(self) -> dict[str, Any]:
+        """Return the reader user the API token belongs to."""
+
+    @abstractmethod
+    async def update_user(self, user_id: int, fields: dict[str, Any]) -> dict[str, Any]:
+        """Change the given settings of one reader user and return the user."""
+
+    @abstractmethod
     async def export_opml(self) -> str:
         """Export subscriptions as an OPML document."""
 
