@@ -6,7 +6,7 @@ network call or a real model.
 """
 
 from collections.abc import Callable, Iterator
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -24,6 +24,7 @@ from app.models import Digest
 from app.routers import reports
 from app.schemas.digest import Citation, DigestStory
 from app.schemas.digest import Digest as GeneratedDigest
+from app.services import reporting
 
 client = TestClient(app)
 
@@ -138,6 +139,8 @@ def wire(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
         monkeypatch.setattr(reports, "_reader", lambda: reader)
         monkeypatch.setattr(reports, "_generator", lambda: generator)
         monkeypatch.setattr(reports, "app_settings", _settings(**settings))
+        # Pin the clock so the default window never depends on today's date (#62).
+        monkeypatch.setattr(reporting, "_now", lambda: datetime(2026, 11, 24, 12, 0, tzinfo=UTC))
 
     return _wire
 
