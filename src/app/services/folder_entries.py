@@ -99,7 +99,8 @@ async def _read_feed(
             published_after=published_after,
             published_before=published_before,
             tags=tags,
-            **({"order": order, "direction": direction} if order else {}),
+            order=order,
+            direction=direction,
         )
         collected.extend(entries)
         if len(entries) < size:
