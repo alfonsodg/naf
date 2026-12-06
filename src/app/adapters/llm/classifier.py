@@ -140,6 +140,7 @@ class LLMClassifier(Classifier):
                 model=self._settings.llm_model,
                 timeout=self._settings.llm_timeout,
                 transport=self._transport,
+                reasoning_effort=self._settings.llm_reasoning_effort,
             )
         return self._client
 

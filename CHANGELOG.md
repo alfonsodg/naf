@@ -9,6 +9,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- `NAF_LLM_REASONING_EFFORT` sends `reasoning.effort` to reasoning models, and an
+  empty completion now names its `finish_reason`; GLM 5.3 Flash spent its whole
+  output budget reasoning without it (#68).
 - Single frontend (decision 11): NAF now reads, stars, marks read, and manages
   sources (add, import a URL list or OPML, export, refresh, pause, resume,
   delete with confirmation). New `/read` and `/read/{id}` pages; the entry API

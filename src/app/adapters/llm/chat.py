@@ -16,6 +16,26 @@ CHAT_PATH = "chat/completions"
 TEMPERATURE = 0.0
 
 
+def reasoning_fields(effort: str) -> dict[str, Any]:
+    """Return the request field that sets the reasoning effort, or nothing when unset.
+
+    The ``reasoning.effort`` shape is the one OpenRouter normalizes across
+    providers; leaving it out keeps providers that reject the field working.
+    """
+    return {"reasoning": {"effort": effort}} if effort else {}
+
+
+def empty_reason(data: dict[str, Any]) -> str:
+    """Explain an empty completion with the finish reason the provider gave."""
+    try:
+        finish = data["choices"][0].get("finish_reason")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        finish = None
+    if finish == "length":
+        return "the output budget was exhausted before any answer (finish_reason=length)"
+    return f"the completion was empty (finish_reason={finish})"
+
+
 class ChatClient:
     """Ask an OpenAI-compatible endpoint for one JSON completion."""
 
@@ -26,10 +46,12 @@ class ChatClient:
         model: str,
         timeout: float = 120.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        reasoning_effort: str = "",
     ) -> None:
         """Bind the client to one provider configuration."""
         self._api_key = api_key
         self._model = model
+        self._reasoning = reasoning_fields(reasoning_effort)
         self._client = httpx.AsyncClient(base_url=base_url, timeout=timeout, transport=transport)
 
     async def complete(self, messages: list[dict[str, str]], *, max_tokens: int | None = None) -> str:
@@ -39,6 +61,7 @@ class ChatClient:
             "messages": messages,
             "temperature": TEMPERATURE,
             "response_format": {"type": "json_object"},
+            **self._reasoning,
         }
         if max_tokens is not None:
             payload["max_tokens"] = max_tokens
@@ -56,7 +79,7 @@ class ChatClient:
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise NafError("the chat provider returned an unexpected response") from exc
         if not isinstance(content, str) or not content.strip():
-            raise NafError("the chat provider returned an empty completion")
+            raise NafError(f"the chat provider returned no answer: {empty_reason(data)}")
         return content
 
     async def _post(self, payload: dict[str, Any]) -> httpx.Response:

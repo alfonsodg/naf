@@ -1,5 +1,7 @@
 """Typed application settings. Configurable values fail fast when absent."""
 
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -132,6 +134,10 @@ class Settings(BaseSettings):
         default=0.0,
         ge=0.0,
         description="Price per 1,000 completion tokens; zero leaves the reported cost at zero",
+    )
+    llm_reasoning_effort: Literal["", "minimal", "low", "medium", "high"] = Field(
+        default="",
+        description="Reasoning effort sent to reasoning models; empty sends nothing",
     )
     llm_max_output_tokens: int = Field(
         default=6000,
