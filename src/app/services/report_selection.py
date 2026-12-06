@@ -5,8 +5,14 @@ once per requested category, or once for the whole reader. The pages are
 deduplicated by reader identifier and ordered newest first; an entry without a
 publication date is kept and placed last, because an undated entry is never
 dropped.
+
+A selection larger than the cap keeps the oldest entries of the period and the
+reader is asked for them in that order. The report cursor then stops at the
+newest entry kept, so the next "since the last one" report starts with the
+entries this one left out instead of skipping them.
 """
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -16,6 +22,22 @@ from app.services.collector import normalize_entry
 from app.services.feed_folders import FeedFolderStore
 from app.services.folder_lookup import feed_ids_for_folders
 
+READER_ORDER = "published_at"
+READER_DIRECTION = "asc"
+
+
+@dataclass(frozen=True)
+class Selection:
+    """The entries a report keeps and how many the period matched in the reader."""
+
+    entries: list[dict[str, Any]]
+    matched: int
+
+    @property
+    def omitted(self) -> int:
+        """Entries the period matched that the cap left out."""
+        return max(self.matched - len(self.entries), 0)
+
 
 async def select_entries(
     reader: FeedReader,
@@ -24,8 +46,10 @@ async def select_entries(
     end: datetime,
     limit: int,
     store: FeedFolderStore,
-) -> list[dict[str, Any]]:
+) -> Selection:
     """Read the requested selection, deduplicate it, and cap it at ``limit``.
+
+    The cap keeps the oldest dated entries and the result is ordered newest first.
 
     A request that names folders resolves them to reader feeds through the NAF
     record, exactly as the entry list does. An unknown folder selects no feed,
@@ -42,6 +66,7 @@ async def select_entries(
         targets = [(None, None)]
 
     collected: list[dict[str, Any]] = []
+    matched = 0
     for feed_id, category_id in targets:
         filters: dict[str, Any] = {
             "feed_id": feed_id,
@@ -52,14 +77,30 @@ async def select_entries(
             "published_after": start,
             "published_before": end,
             "tags": request.tags,
+            "order": READER_ORDER,
+            "direction": READER_DIRECTION,
         }
         if request.read is not None:
             filters["read"] = request.read
         if request.starred is not None:
             filters["starred"] = request.starred
-        entries, _total = await reader.get_entries_page(**filters)
+        entries, total = await reader.get_entries_page(**filters)
+        matched += total
         collected.extend(project(entry) for entry in entries)
-    return deduplicate(collected)[:limit]
+    unique = deduplicate(collected)
+    return Selection(entries=_oldest(unique, limit), matched=max(matched, len(unique)))
+
+
+def _oldest(entries: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Keep the oldest dated entries up to ``limit``, then undated ones, newest first.
+
+    ``entries`` arrives newest first with undated entries last, so the oldest
+    dated ones sit at the end of the dated block.
+    """
+    dated = [entry for entry in entries if published_at(entry) is not None]
+    undated = [entry for entry in entries if published_at(entry) is None]
+    kept = dated[-limit:] if limit < len(dated) else dated
+    return kept + undated[: max(limit - len(kept), 0)]
 
 
 def project(entry: dict[str, Any]) -> dict[str, Any]:

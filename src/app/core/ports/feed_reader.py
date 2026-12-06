@@ -45,8 +45,13 @@ class FeedReader(ABC):
         published_after: datetime | None = None,
         published_before: datetime | None = None,
         tags: list[str] | None = None,
+        order: str | None = None,
+        direction: str | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
-        """List one page of entries and report the unpaginated total."""
+        """List one page of entries and report the unpaginated total.
+
+        ``order`` and ``direction`` fix the sort; omitted, the reader's own default applies.
+        """
 
     @abstractmethod
     async def get_entry(self, entry_id: int) -> dict[str, Any]:

@@ -125,11 +125,14 @@ class MinifluxClient(FeedReader):
         published_after: datetime | None = None,
         published_before: datetime | None = None,
         tags: list[str] | None = None,
+        order: str | None = None,
+        direction: str | None = None,
     ) -> tuple[list[dict[str, Any]], int]:
         """List one page of entries and return it with the total count.
 
         Tags are sent as repeated parameters because the reader expects that
-        form and combines them with AND. An absent filter sends nothing.
+        form and combines them with AND. An absent filter sends nothing;
+        ``order`` and ``direction`` are sent only when given.
         """
         params: dict[str, Any] = {"limit": limit, "offset": offset}
         if feed_id is not None:
@@ -148,6 +151,10 @@ class MinifluxClient(FeedReader):
             params["published_before"] = int(published_before.timestamp())
         if tags:
             params["tags"] = tags
+        if order:
+            params["order"] = order
+        if direction:
+            params["direction"] = direction
 
         response = await self._request("GET", "/v1/entries", params=params)
         payload = response.json()
