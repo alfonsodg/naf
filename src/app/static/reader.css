@@ -217,3 +217,23 @@ textarea {
 .entry-content {
   line-height: 1.7;
 }
+
+/* Miniflux fixes these grays (#777, #666) instead of using its variables;
+   on the NAF surfaces they fall below 4.5:1, so they take the muted token. */
+.item-meta a,
+.item-meta-icons li :is(a, button),
+.entry-meta,
+.entry-website a {
+  color: var(--muted);
+}
+
+.item-meta :is(a:is(:focus, :hover), button:is(:focus, :hover)),
+.page-header h1 a:focus,
+.entry header h1 a:focus {
+  color: var(--accent);
+}
+
+.logo a:hover,
+.header li :is(a, .logout-button):hover {
+  color: var(--header-text);
+}

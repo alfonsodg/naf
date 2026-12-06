@@ -160,3 +160,16 @@ def test_the_reader_mapping_declares_no_color_of_its_own() -> None:
     mapping = (STATIC / "reader.css").read_text(encoding="utf-8")
 
     assert not re.search(r"#[0-9a-fA-F]{3,8}\b", mapping)
+
+
+@pytest.mark.parametrize(
+    "selector",
+    [".item-meta a", ".item-meta-icons li :is(a, button)", ".entry-meta", ".entry-website a"],
+)
+def test_the_fixed_reader_grays_are_replaced_by_tokens(selector: str) -> None:
+    """Miniflux hard-codes #777 and #666 on these; on a NAF surface they miss 4.5:1."""
+    mapping = (STATIC / "reader.css").read_text(encoding="utf-8")
+    rule = re.search(re.escape(selector) + r"[^{]*\{([^}]*)\}", mapping)
+
+    assert rule is not None
+    assert "color: var(--muted)" in rule.group(1)
