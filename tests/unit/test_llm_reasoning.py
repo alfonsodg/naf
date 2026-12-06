@@ -69,3 +69,9 @@ async def test_none_turns_reasoning_off_on_models_that_allow_it() -> None:
     await OpenAIReportGenerator(_settings(llm_reasoning_effort="none"), transport).generate(ENTRIES, {})
 
     assert payloads[0]["reasoning"] == {"effort": "none"}
+
+
+@pytest.mark.parametrize("effort", ["", "none", "minimal", "low", "medium", "high"])
+def test_every_documented_effort_loads(effort: str) -> None:
+    """The values the deployment guide lists are the values the settings accept."""
+    assert _settings(llm_reasoning_effort=effort).llm_reasoning_effort == effort

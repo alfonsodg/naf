@@ -135,9 +135,9 @@ class Settings(BaseSettings):
         ge=0.0,
         description="Price per 1,000 completion tokens; zero leaves the reported cost at zero",
     )
-    llm_reasoning_effort: Literal["", "minimal", "low", "medium", "high"] = Field(
+    llm_reasoning_effort: Literal["", "none", "minimal", "low", "medium", "high"] = Field(
         default="",
-        description="Reasoning effort sent to reasoning models; empty sends nothing",
+        description="Reasoning effort sent to reasoning models; none turns it off where allowed, empty sends nothing",
     )
     llm_max_output_tokens: int = Field(
         default=6000,
