@@ -168,8 +168,9 @@ def test_the_stored_file_is_a_valid_wav(
         assert handle.getframerate() == SAMPLE_RATE
         frames = handle.getnframes()
 
-    expected = sum(len(text) * SAMPLES_PER_CHAR for text in audio_wiring.tts.texts)
-    assert frames == expected
+    texts = audio_wiring.tts.texts
+    pauses = (len(texts) - 1) * SAMPLE_RATE // 2  # the default 500 ms between neighbours
+    assert frames == sum(len(text) * SAMPLES_PER_CHAR for text in texts) + pauses
     assert asset["duration_seconds"] == pytest.approx(frames / SAMPLE_RATE, abs=0.001)
     assert asset["size_bytes"] == len(data)
 

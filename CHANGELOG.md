@@ -9,6 +9,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Spoken edition polish: segments are separated by `NAF_TTS_SEGMENT_PAUSE_MS` of
+  silence (500 by default, each pause counted in the segment before it), and an
+  optional pronunciation dictionary (`NAF_TTS_PRONUNCIATION_FILE`) changes what
+  the voice says without touching the transcript. The asset `version` carries
+  `+dict.<tag>` when a dictionary was applied (#61).
 - OPML folders as a selectable filter: `GET /api/v1/folders` lists the stored
   folders with their feed count, `GET /api/v1/entries` accepts a repeated
   `folder` parameter that resolves the stored feed URLs to reader feed ids and
