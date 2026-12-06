@@ -34,13 +34,15 @@ class Settings(BaseSettings):
         default="UTC",
         description="IANA timezone used to render instants on the web pages; the API always serves UTC",
     )
-    public_url: str = Field(
-        default="",
-        description="Address a browser uses to reach NAF; the reader links back to it, empty disables the link",
+    mark_read_on_view: bool = Field(
+        default=True,
+        description="Mark an entry as read when its page is opened",
     )
-    reader_public_url: str = Field(
-        default="",
-        description="Address a browser uses to reach the reader; the navigation links to it, empty hides the link",
+    reading_page_size: int = Field(
+        default=30,
+        ge=5,
+        le=100,
+        description="Entries per page in the reading list",
     )
 
     # Complement database

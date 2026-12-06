@@ -17,10 +17,11 @@ from app.routers import (
     ingestion_runs,
     maintenance,
     metrics,
-    reader_theme,
     relations,
     reports,
     ui,
+    ui_feeds,
+    ui_reading,
 )
 
 logger = get_logger(__name__)
@@ -52,9 +53,10 @@ app.include_router(ingestion_runs.router, prefix=settings.api_prefix, tags=["ing
 app.include_router(metrics.router, prefix=settings.api_prefix, tags=["metrics"])
 app.include_router(maintenance.router, prefix=settings.api_prefix, tags=["maintenance"])
 app.include_router(relations.router, prefix=settings.api_prefix, tags=["relations"])
-app.include_router(reader_theme.router, prefix=settings.api_prefix, tags=["reader"])
 app.include_router(reports.router, prefix=settings.api_prefix, tags=["reports"])
 app.include_router(ui.router, tags=["ui"])
+app.include_router(ui_reading.router, tags=["ui"])
+app.include_router(ui_feeds.router, tags=["ui"])
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

@@ -1,13 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Fuentes · naf{% endblock %}
 {% block content %}
-<div class="page-heading">
-  <h1>Fuentes</h1>
-  <p>Las fuentes las administra Miniflux; aquí se consultan con su categoría, sus carpetas guardadas por la importación y su última lectura. Esas carpetas son las que puedes usar como filtro.</p>
-</div>
+<section class="hero hero--compact" aria-labelledby="titulo">
+  <p class="eyebrow">Suscripciones</p>
+  <h1 id="titulo">Fuentes</h1>
+  <p>Añade, importa, pausa o elimina tus fuentes. Cada feed nuevo se valida antes de añadirse, y las carpetas de la importación sirven como filtro en Lectura e Informes.</p>
+</section>
 
 {% if notice %}<p class="alert alert--ok" role="status">{{ notice }}</p>{% endif %}
 {% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/sources">Volver a intentarlo</a>.</p>{% endif %}
+
+<div class="layout">
+<section class="card" aria-labelledby="anadir">
+  <h2 id="anadir" class="card__title"><span class="card__icon" aria-hidden="true">＋</span>Añadir una fuente</h2>
+  <form method="post" action="/ui/feeds" class="form">
+    <div class="field">
+      <label for="feed_url">Dirección del feed</label>
+      <input type="url" id="feed_url" name="feed_url" required placeholder="https://ejemplo.org/feed.xml">
+    </div>
+    <div class="field">
+      <label for="category">Categoría (opcional)</label>
+      <input type="text" id="category" name="category" maxlength="100" placeholder="Tecnología y software">
+    </div>
+    <button type="submit" class="button">Validar y añadir</button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="importar">
+  <h2 id="importar" class="card__title"><span class="card__icon" aria-hidden="true">⇪</span>Importar y exportar</h2>
+  <form method="post" action="/ui/feeds/intake" class="form" enctype="multipart/form-data">
+    <div class="field">
+      <label for="urls">Lista de direcciones</label>
+      <textarea id="urls" name="urls" rows="3" placeholder="Una dirección por línea"></textarea>
+    </div>
+    <div class="field">
+      <label for="opml">o un archivo OPML</label>
+      <input type="file" id="opml" name="opml" accept=".opml,.xml,text/xml,application/xml">
+    </div>
+    <button type="submit" class="button">Importar</button>
+  </form>
+  <p><a class="link-button" href="/api/v1/opml/export" download="naf-fuentes.opml">⇩ Exportar OPML</a></p>
+</section>
+</div>
 
 <section class="card" aria-labelledby="clasificar">
   <h2 id="clasificar" class="card__title"><span class="card__icon" aria-hidden="true">✦</span>Clasificar novedades</h2>
@@ -33,13 +67,15 @@
         <th scope="col">Carpetas</th>
         <th scope="col">Última consulta</th>
         <th scope="col">Estado</th>
+        <th scope="col">Acciones</th>
       </tr>
     </thead>
     <tbody>
       {% for feed in feeds %}
       <tr>
         <td>
-          {% if feed.url %}<a href="{{ feed.url }}" target="_blank" rel="noopener noreferrer">{{ feed.title or feed.url }}</a>
+          {% if feed.feed_id %}<a href="/read?feed_id={{ feed.feed_id }}&amp;status=all">{{ feed.title or feed.url }}</a>
+          {% elif feed.url %}<a href="{{ feed.url }}" target="_blank" rel="noopener noreferrer">{{ feed.title or feed.url }}</a>
           {% else %}{{ feed.title or "Sin título" }}{% endif %}
         </td>
         <td><span class="chip chip--{{ 'news' if feed.category else 'other' }}">{{ feed.category or "Sin categoría" }}</span></td>
@@ -51,6 +87,13 @@
         <td>
           <span class="dot dot--{{ 'paused' if feed.disabled else ('error' if feed.parsing_error_count else 'ok') }}">{{ "En pausa" if feed.disabled else "Activa" }}</span>
           {% if feed.parsing_error_count %} · {{ feed.parsing_error_count }} errores{% endif %}
+        </td>
+        <td class="row-actions">
+          {% if feed.feed_id %}
+          <form method="post" action="/ui/feeds/{{ feed.feed_id }}/refresh"><button type="submit" class="link-button">Actualizar</button></form>
+          <form method="post" action="/ui/feeds/{{ feed.feed_id }}/pause"><button type="submit" class="link-button">{{ "Reanudar" if feed.disabled else "Pausar" }}</button></form>
+          <a class="link-button link-button--danger" href="/sources/{{ feed.feed_id }}/delete">Eliminar</a>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}

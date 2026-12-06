@@ -66,8 +66,20 @@ class FeedReader(ABC):
         """Return the reader user the API token belongs to."""
 
     @abstractmethod
-    async def update_user(self, user_id: int, fields: dict[str, Any]) -> dict[str, Any]:
-        """Change the given settings of one reader user and return the user."""
+    async def toggle_bookmark(self, entry_id: int) -> bool:
+        """Flip the star of one entry."""
+
+    @abstractmethod
+    async def mark_feed_read(self, feed_id: int) -> None:
+        """Mark every entry of one feed as read."""
+
+    @abstractmethod
+    async def mark_category_read(self, category_id: int) -> None:
+        """Mark every entry of one category as read."""
+
+    @abstractmethod
+    async def mark_user_read(self, user_id: int) -> None:
+        """Mark every entry of one user as read."""
 
     @abstractmethod
     async def export_opml(self) -> str:

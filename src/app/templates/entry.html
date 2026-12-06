@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title if entry else "Entrada" }} · naf{% endblock %}
+{% block content %}
+{% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/read">Volver a la lectura</a>.</p>{% endif %}
+{% if entry %}
+<article class="entry">
+  <header class="hero hero--compact">
+    <p class="eyebrow">{{ entry.feed_title or "Fuente" }}</p>
+    <h1>{{ entry.title or "Sin título" }}</h1>
+    <p class="report__meta">
+      {% if entry.author %}<span>{{ entry.author }}</span>{% endif %}
+      {% if entry.published_at %}<span>Publicada: {{ entry.published_at | instant }}</span>{% endif %}
+      {% if entry.reading_time %}<span>{{ entry.reading_time }} min de lectura</span>{% endif %}
+      {% if entry.starred %}<span class="badge badge--official"><span aria-hidden="true">★</span> Favorita</span>{% endif %}
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <a class="link-button" href="/read">← Volver</a>
+    <form method="post" action="/ui/entries/{{ entry.entry_id }}/status">
+      <input type="hidden" name="status" value="{{ 'unread' if entry.status == 'read' else 'read' }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button type="submit" class="link-button">{{ "Marcar sin leer" if entry.status == "read" else "Marcar leída" }}</button>
+    </form>
+    <form method="post" action="/ui/entries/{{ entry.entry_id }}/star">
+      <input type="hidden" name="starred" value="{{ '0' if entry.starred else '1' }}">
+      <input type="hidden" name="next" value="{{ here }}">
+      <button type="submit" class="link-button">{{ "☆ Quitar favorita" if entry.starred else "★ Favorita" }}</button>
+    </form>
+    {% if entry.url %}<a class="button" href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">Abrir el original ↗</a>{% endif %}
+  </div>
+
+  {% if entry.tags %}<p class="chips">{% for tag in entry.tags %}<span class="chip chip--research">{{ tag }}</span>{% endfor %}</p>{% endif %}
+
+  <section class="card entry__content" aria-label="Contenido">
+    {% if entry.content_html %}{{ entry.content_html | safe }}{% else %}<p class="hint">La fuente solo publica el título; abre el original para leerla completa.</p>{% endif %}
+  </section>
+
+  {% if entry.enclosures %}
+  <section class="card" aria-labelledby="adjuntos">
+    <h2 id="adjuntos" class="card__title"><span class="card__icon" aria-hidden="true">♪</span>Adjuntos</h2>
+    {% for enclosure in entry.enclosures %}
+    {% if enclosure.kind == "audio" %}<audio controls preload="none" src="{{ enclosure.url }}"></audio>
+    {% elif enclosure.kind == "video" %}<video controls preload="none" src="{{ enclosure.url }}"></video>
+    {% endif %}
+    <p class="hint"><a href="{{ enclosure.url }}" target="_blank" rel="noopener noreferrer">Descargar {{ enclosure.mime_type or "archivo" }}</a></p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if related %}
+  <section class="card" aria-labelledby="relacionadas">
+    <h2 id="relacionadas" class="card__title"><span class="card__icon" aria-hidden="true">⇄</span>Cobertura relacionada</h2>
+    <ul class="citations">
+      {% for row in related %}<li><a href="/read/{{ row.entry_id }}">Entrada #{{ row.entry_id }}</a> <span class="muted">· agrupada en el <a href="/reports/{{ row.report_id }}">informe #{{ row.report_id }}</a></span></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
+{% endif %}
+{% endblock %}
