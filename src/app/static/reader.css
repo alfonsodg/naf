@@ -218,7 +218,7 @@ textarea {
   line-height: 1.7;
 }
 
-/* Miniflux fixes these grays (#777, #666) instead of using its variables;
+/* Miniflux fixes these grays as literal values instead of variables;
    on the NAF surfaces they fall below 4.5:1, so they take the muted token. */
 .item-meta a,
 .item-meta-icons li :is(a, button),
