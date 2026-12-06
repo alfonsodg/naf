@@ -60,3 +60,12 @@ def test_an_unknown_effort_is_rejected_at_startup() -> None:
     """A typo fails when the settings load, not on the first report."""
     with pytest.raises(ValidationError):
         _settings(llm_reasoning_effort="extreme")
+
+
+async def test_none_turns_reasoning_off_on_models_that_allow_it() -> None:
+    """`none` is the documented way to disable reasoning, so it is sent as is."""
+    transport, _, payloads = _transport([_completion(_report())])
+
+    await OpenAIReportGenerator(_settings(llm_reasoning_effort="none"), transport).generate(ENTRIES, {})
+
+    assert payloads[0]["reasoning"] == {"effort": "none"}
