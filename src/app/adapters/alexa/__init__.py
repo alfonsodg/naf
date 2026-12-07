@@ -1,0 +1,1 @@
+"""Alexa adapters: request verification."""

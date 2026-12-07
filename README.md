@@ -164,6 +164,8 @@ metadata; errors use the documented envelope
 | `POST` | `/api/v1/collect` | Run one pass, optionally from a publication cutoff |
 | `POST` | `/api/v1/entries/mark-all-read` | Mark a feed, a category, or every entry as read |
 | `GET` | `/api/v1/tasks/{task_id}` | State of a background report or audio task |
+| `POST` | `/alexa` | Alexa skill endpoint (signature-verified, no Basic auth) |
+| `GET` | `/alexa/audio/{report_id}.mp3` | Signed, expiring MP3 link Alexa streams (no Basic auth) |
 | `POST` | `/api/v1/reports` | Generate and store one cited report, selecting feeds, folders, or categories |
 | `GET` | `/api/v1/reports` | List the stored reports, newest first |
 | `GET` | `/api/v1/reports/{report_id}` | One report with its stories and citations |
@@ -397,6 +399,20 @@ feeds, and NAF drives it through its API; the reader has no public hostname.
 Entry content is sanitized again with `nh3` before it is rendered, and every
 action is a form post that redirects to a local page, so the pages work without
 JavaScript.
+
+## Alexa
+
+A personal Alexa skill plays the newest report on an Echo and asks NAF for a new
+one by voice (#69). `POST /alexa` verifies every request the way Amazon requires
+(certificate chain URL form, signing certificate for `echo-api.amazon.com`
+chained to a trusted root, RSA SHA-256 signature of the body, timestamp within
+150 s), then checks the skill id and the optional user allowlist. Playback uses
+the AudioPlayer interface with a signed, expiring MP3 link
+(`GET /alexa/audio/{id}.mp3`), because Alexa streams MP3 or AAC but not WAV and
+cannot send the proxy's credentials; the MP3 is encoded once with LAME and kept
+next to the WAV. A new report requested by voice runs as one background task
+that also synthesizes its audio. The skill package and the steps to create it in
+the owner's Amazon account are in `alexa/README.md`.
 
 ## Documentation
 

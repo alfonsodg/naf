@@ -33,3 +33,7 @@ class TTSError(NafError):
 
 class CitationValidationError(NafError):
     """A factual claim lacks a valid citation."""
+
+
+class AlexaVerificationError(NafError):
+    """A request to the Alexa endpoint could not be proven to come from Alexa."""

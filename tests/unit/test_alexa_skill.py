@@ -282,3 +282,20 @@ def test_a_forged_or_expired_link_is_refused(session: Session, wire: Callable[..
     assert client.get(f"/alexa/audio/{digest.id}.mp3", params={"exp": exp, "sig": "0" * 64}).status_code == 403
     assert client.get(f"/alexa/audio/{digest.id + 1}.mp3", params={"exp": exp, "sig": sig}).status_code == 403
     assert client.get(f"/alexa/audio/{digest.id}.mp3", params={"exp": old_exp, "sig": old_sig}).status_code == 403
+
+
+def test_a_byte_range_is_served_partially(session: Session, wire: Callable[..., Any]) -> None:
+    """Players that seek ask for a range; the answer is 206 with Content-Range."""
+    _, storage = wire()
+    digest = make_report(session, with_audio=True)
+    storage.files["report.wav"] = wav_bytes(silence(2000), 24_000)
+    exp, sig = sign_audio_link(digest.id, SECRET, 3600, NOW)
+    url = f"/alexa/audio/{digest.id}.mp3"
+
+    whole = client.get(url, params={"exp": exp, "sig": sig}).content
+    part = client.get(url, params={"exp": exp, "sig": sig}, headers={"Range": "bytes=10-19"})
+    beyond = client.get(url, params={"exp": exp, "sig": sig}, headers={"Range": f"bytes={len(whole)}-"})
+
+    assert part.status_code == 206 and part.content == whole[10:20]
+    assert part.headers["content-range"] == f"bytes 10-19/{len(whole)}"
+    assert beyond.status_code == 416

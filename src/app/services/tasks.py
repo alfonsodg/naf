@@ -25,6 +25,7 @@ from app.core.ports.tts import TTSProvider
 from app.models import BackgroundTask
 from app.schemas.reports import ReportCreateRequest
 from app.services.audio import AudioService
+from app.services.mp3 import mp3_for
 from app.services.reporting import ReportService
 
 logger = get_logger(__name__)
@@ -87,6 +88,10 @@ class TaskStore:
             fields["report_id"] = report_id
         self._set(task_id, **fields)
 
+    def finish_part(self, task_id: int, report_id: int) -> None:
+        """Keep the edition a multi-step task produced while it goes on running."""
+        self._set(task_id, report_id=report_id)
+
     def fail(self, task_id: int, message: str) -> None:
         """Move a task to failed with a message safe to show."""
         self._set(task_id, status="failed", error=message)
@@ -126,25 +131,58 @@ def task_view(task: BackgroundTask) -> dict[str, Any]:
     }
 
 
+async def _generate(session: Session, payload: ReportCreateRequest, deps: TaskDeps) -> tuple[int | None, str | None]:
+    """Generate one report; return its id, or the Spanish reason it failed."""
+    try:
+        if deps.reader is None or deps.generator is None:
+            raise ReportGenerationError("the report task has no reader or generator")
+        report = await ReportService(session, deps.reader(), deps.generator(), deps.settings).create(payload)
+        return cast(int, report.id), None
+    except MinifluxAPIError:
+        return None, READER_FAILED
+    except CitationValidationError:
+        return None, CITATIONS_FAILED
+    except (ReportGenerationError, ImportError):
+        return None, GENERATION_FAILED
+    except Exception:  # the task must always end; the detail goes to the log only
+        logger.exception("report generation failed unexpectedly")
+        return None, GENERATION_FAILED
+
+
+async def _synthesize(session: Session, report_id: int, force: bool, deps: TaskDeps) -> str | None:
+    """Synthesize one edition (and its MP3 when Alexa is on); return the Spanish reason it failed."""
+    try:
+        digest = ReportService.get_report(session, report_id)
+        if digest is None or deps.tts is None or deps.storage is None:
+            raise TTSError("the audio task has no edition, engine, or storage")
+        storage = deps.storage()
+        asset = await AudioService(session, deps.tts(), storage, deps.settings).generate(digest, force=force)
+    except (TTSError, ImportError):
+        return AUDIO_FAILED
+    except Exception:  # the task must always end; the detail goes to the log only
+        logger.exception("audio synthesis failed unexpectedly")
+        return AUDIO_FAILED
+    if deps.settings.alexa_skill_id:
+        try:
+            await mp3_for(
+                storage, str(asset.file_path), str(asset.filename), report_id, deps.settings.alexa_mp3_bitrate_kbps
+            )
+        except Exception:  # the WAV is the edition; a missing MP3 is encoded again on demand
+            logger.warning("could not prepare the MP3 of report %s", report_id, exc_info=True)
+    return None
+
+
 async def run_report_task(task_id: int, payload: ReportCreateRequest, deps: TaskDeps) -> None:
     """Generate one report for a task and record how it ended."""
     session = deps.session_factory()
     store = TaskStore(session)
     try:
         store.mark_running(task_id)
-        if deps.reader is None or deps.generator is None:
-            raise ReportGenerationError("the report task has no reader or generator")
-        report = await ReportService(session, deps.reader(), deps.generator(), deps.settings).create(payload)
-        store.finish(task_id, report_id=cast(int, report.id))
-    except MinifluxAPIError:
-        store.fail(task_id, READER_FAILED)
-    except CitationValidationError:
-        store.fail(task_id, CITATIONS_FAILED)
-    except (ReportGenerationError, ImportError):
-        store.fail(task_id, GENERATION_FAILED)
-    except Exception:  # the task must always end; the detail goes to the log only
-        logger.exception("report task %s failed unexpectedly", task_id)
-        store.fail(task_id, GENERATION_FAILED)
+        report_id, failure = await _generate(session, payload, deps)
+        if failure is None:
+            store.finish(task_id, report_id=report_id)
+        else:
+            store.fail(task_id, failure)
     finally:
         session.close()
 
@@ -155,15 +193,28 @@ async def run_audio_task(task_id: int, report_id: int, force: bool, deps: TaskDe
     store = TaskStore(session)
     try:
         store.mark_running(task_id)
-        digest = ReportService.get_report(session, report_id)
-        if digest is None or deps.tts is None or deps.storage is None:
-            raise TTSError("the audio task has no edition, engine, or storage")
-        await AudioService(session, deps.tts(), deps.storage(), deps.settings).generate(digest, force=force)
-        store.finish(task_id, report_id=report_id)
-    except (TTSError, ImportError):
-        store.fail(task_id, AUDIO_FAILED)
-    except Exception:  # the task must always end; the detail goes to the log only
-        logger.exception("audio task %s failed unexpectedly", task_id)
-        store.fail(task_id, AUDIO_FAILED)
+        failure = await _synthesize(session, report_id, force, deps)
+        if failure is None:
+            store.finish(task_id, report_id=report_id)
+        else:
+            store.fail(task_id, failure)
+    finally:
+        session.close()
+
+
+async def run_report_audio_task(task_id: int, payload: ReportCreateRequest, deps: TaskDeps) -> None:
+    """Generate a report and then its audio as one task, as a voice request needs (#69)."""
+    session = deps.session_factory()
+    store = TaskStore(session)
+    try:
+        store.mark_running(task_id)
+        report_id, failure = await _generate(session, payload, deps)
+        if failure is None and report_id is not None:
+            store.finish_part(task_id, report_id)
+            failure = await _synthesize(session, report_id, False, deps)
+        if failure is None:
+            store.finish(task_id, report_id=report_id)
+        else:
+            store.fail(task_id, failure)
     finally:
         session.close()

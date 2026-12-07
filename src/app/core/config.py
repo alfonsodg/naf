@@ -36,6 +36,28 @@ class Settings(BaseSettings):
         default="UTC",
         description="IANA timezone used to render instants on the web pages; the API always serves UTC",
     )
+    public_url: str = Field(
+        default="",
+        description="HTTPS address the outside reaches NAF at; Alexa downloads the audio from it",
+    )
+    alexa_skill_id: str = Field(default="", description="Alexa skill id the endpoint serves; empty turns it off")
+    alexa_user_ids: str = Field(
+        default="",
+        description="Comma-separated Alexa user ids allowed to use the skill; empty allows any user of the skill",
+    )
+    alexa_audio_secret: str = Field(default="", description="Secret that signs the temporary MP3 links Alexa plays")
+    alexa_audio_ttl_seconds: int = Field(
+        default=21600,
+        ge=60,
+        le=172800,
+        description="Lifetime of a signed MP3 link; long enough to pause and resume a report",
+    )
+    alexa_mp3_bitrate_kbps: int = Field(
+        default=64,
+        ge=16,
+        le=320,
+        description="Bit rate of the MP3 rendition Alexa streams (Alexa accepts 16-384 kbps)",
+    )
     task_refresh_seconds: int = Field(
         default=3,
         ge=1,
