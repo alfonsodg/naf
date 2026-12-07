@@ -182,3 +182,26 @@
 .card--danger {
   border-top: 4px solid var(--error-text);
 }
+
+/* Waiting indicator of a background task (#67) */
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  vertical-align: -0.15rem;
+  border: 2px solid var(--header-text);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner--accent {
+  border-color: var(--accent);
+  border-right-color: transparent;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

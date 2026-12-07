@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ waiting }} · naf{% endblock %}
+{% block head %}{% if task.status in ("queued", "running") %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}{% endblock %}
+{% block content %}
+<section class="hero hero--compact" aria-labelledby="titulo">
+  <p class="eyebrow">Tarea #{{ task.id }}</p>
+  <h1 id="titulo">{{ waiting if task.status in ("queued", "running") else ("No se completó" if task.status == "failed" else "Tarea terminada") }}</h1>
+  {% if task.status in ("queued", "running") %}
+  <p role="status"><span class="spinner" aria-hidden="true"></span> {{ waiting }}… Esta página se actualiza sola cada {{ refresh }} segundos; puedes cerrarla y volver más tarde.</p>
+  {% endif %}
+</section>
+{% if task.status == "failed" %}
+<p class="alert alert--error" role="alert">{{ task.error }}</p>
+{% endif %}
+<p class="toolbar">
+  <a class="link-button" href="{{ back }}">← {{ "Volver al informe" if back != "/" else "Volver a los informes" }}</a>
+  {% if task.status in ("queued", "running") %}<a class="button" href="/tasks/{{ task.id }}">Comprobar ahora</a>{% endif %}
+</p>
+{% endblock %}

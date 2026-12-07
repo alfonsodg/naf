@@ -202,3 +202,16 @@ def test_an_unknown_task_answers_404(session: Session) -> None:
     """Both the page and the API use their not-found answers."""
     assert client.get("/tasks/999").status_code == 404
     assert client.get("/api/v1/tasks/999").status_code == 404
+
+
+def test_the_report_page_points_to_the_running_audio(session: Session, wire: Callable[..., Any]) -> None:
+    """While the audio is being made, the edition links to its task instead of offering a new one."""
+    wire()
+    digest = make_report(session)
+    running = TaskStore(session).create("audio", report_id=digest.id)
+
+    page = client.get(f"/reports/{digest.id}").text
+
+    assert "Generando el audio de este informe" in page
+    assert f'href="/tasks/{running.id}"' in page
+    assert "Generar audio" not in page

@@ -178,6 +178,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Reports and audio no longer run inside the request: the pages start a
+  background task and wait on a self-reloading page, a second audio request
+  joins the running synthesis, a restart fails unfinished tasks, and the API
+  answers `202` with a task on `Prefer: respond-async`. A long audio answered
+  `504` through the proxy before (#67).
 - A `since_last` report no longer skips entries when the period holds more than
   the selection cap: the reader is queried oldest first with an explicit order,
   the cap keeps the oldest entries, and the edition `meta` records

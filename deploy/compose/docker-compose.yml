@@ -115,6 +115,8 @@ services:
       # Single frontend (#66): reading behaviour of the NAF pages.
       NAF_MARK_READ_ON_VIEW: ${NAF_MARK_READ_ON_VIEW:-true}
       NAF_READING_PAGE_SIZE: ${NAF_READING_PAGE_SIZE:-30}
+      # Reload cadence of the page that waits for a report or an audio (#67).
+      NAF_TASK_REFRESH_SECONDS: ${NAF_TASK_REFRESH_SECONDS:-3}
       NAF_LLM_INPUT_USD_PER_1K: ${NAF_LLM_INPUT_USD_PER_1K:-0}
       NAF_LLM_OUTPUT_USD_PER_1K: ${NAF_LLM_OUTPUT_USD_PER_1K:-0}
       NAF_EDITION_RETENTION_DAYS: ${NAF_EDITION_RETENTION_DAYS:-90}

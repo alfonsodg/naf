@@ -234,6 +234,7 @@ it, because the container never receives the variable.
 | `NAF_DISPLAY_TIMEZONE` | `UTC` | Zone the interface prints; the API keeps UTC |
 | `NAF_MARK_READ_ON_VIEW` | `true` | Mark an entry read when its page is opened |
 | `NAF_READING_PAGE_SIZE` | `30` | Entries per page in the reading list |
+| `NAF_TASK_REFRESH_SECONDS` | `3` | Reload cadence of the page that waits for a report or an audio |
 | `NAF_LLM_INPUT_USD_PER_1K` | `0` | Price per 1,000 prompt tokens; zero leaves the reported cost at zero |
 | `NAF_LLM_OUTPUT_USD_PER_1K` | `0` | Price per 1,000 completion tokens |
 | `NAF_EDITION_RETENTION_DAYS` | `90` | Window the manual edition cleanup uses |
