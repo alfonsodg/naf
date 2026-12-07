@@ -82,7 +82,7 @@ any other interface bypasses the proxy and is forbidden.
 | `NAF_PROXY_PORT` | `18082` | Host port that publishes the proxy container port 8080 |
 | `NAF_PROXY_HTPASSWD` | `../proxy/htpasswd` | Host path of the password file, mounted read-only at `/etc/nginx/htpasswd` |
 
-The config is tracked at `deploy/proxy/nginx.conf`: `server_tokens off`, a 300 s
+The config is tracked at `deploy/proxy/nginx.conf`: `/alexa` and `/alexa/audio/` opt out of Basic auth because Alexa cannot send it; the app verifies Alexa's signature and the signed audio links instead, and the proxy limits them to 5 requests per second (#69). The file is a single-file bind mount: after a checkout that changes it, run `docker compose up -d --force-recreate proxy`, because the running container keeps reading the old file. Otherwise: `server_tokens off`, a 300 s
 read timeout for report generation and audio synthesis, an 8 MB body limit, and
 a request limit on `POST /api/v1/reports` (1 request/s, burst 10). `/health` is
 the only unauthenticated path, so the container healthcheck and an external
@@ -235,6 +235,12 @@ it, because the container never receives the variable.
 | `NAF_MARK_READ_ON_VIEW` | `true` | Mark an entry read when its page is opened |
 | `NAF_READING_PAGE_SIZE` | `30` | Entries per page in the reading list |
 | `NAF_TASK_REFRESH_SECONDS` | `3` | Reload cadence of the page that waits for a report or an audio |
+| `NAF_PUBLIC_URL` | empty | HTTPS address the outside reaches NAF at; Alexa downloads the audio from it |
+| `NAF_ALEXA_SKILL_ID` | empty | Alexa skill id; empty turns `/alexa` off (503) |
+| `NAF_ALEXA_USER_IDS` | empty | Comma-separated Alexa user ids allowed; empty allows any user of the skill |
+| `NAF_ALEXA_AUDIO_SECRET` | empty | Secret that signs the MP3 links; `openssl rand -hex 32`, never committed |
+| `NAF_ALEXA_AUDIO_TTL_SECONDS` | `21600` | Lifetime of a signed MP3 link |
+| `NAF_ALEXA_MP3_BITRATE_KBPS` | `64` | Bit rate of the MP3 rendition |
 | `NAF_LLM_INPUT_USD_PER_1K` | `0` | Price per 1,000 prompt tokens; zero leaves the reported cost at zero |
 | `NAF_LLM_OUTPUT_USD_PER_1K` | `0` | Price per 1,000 completion tokens |
 | `NAF_EDITION_RETENTION_DAYS` | `90` | Window the manual edition cleanup uses |

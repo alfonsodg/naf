@@ -9,6 +9,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Alexa skill (#69): `POST /alexa` plays the newest report on an Echo, starts its
+  audio when missing, and runs a new "since the last one" report with its audio
+  by voice; pause, resume, next and previous story. Every request is verified as
+  Amazon requires; audio is a signed, expiring MP3 link encoded with LAME. Skill
+  package for es-US, es-MX and es-ES in `alexa/`.
 - `NAF_LLM_REASONING_EFFORT` sends `reasoning.effort` to reasoning models (`none`
   turns it off where allowed), and an
   empty completion now names its `finish_reason`; GLM 5.3 Flash spent its whole

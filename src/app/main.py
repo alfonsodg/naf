@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
 from app.db.session import SessionLocal
 from app.routers import (
+    alexa,
     classification,
     entries,
     feeds,
@@ -75,6 +76,7 @@ app.include_router(maintenance.router, prefix=settings.api_prefix, tags=["mainte
 app.include_router(relations.router, prefix=settings.api_prefix, tags=["relations"])
 app.include_router(reports.router, prefix=settings.api_prefix, tags=["reports"])
 app.include_router(tasks.api_router, prefix=settings.api_prefix, tags=["tasks"])
+app.include_router(alexa.router, tags=["alexa"])
 app.include_router(ui.router, tags=["ui"])
 app.include_router(tasks.router, tags=["ui"])
 app.include_router(ui_reading.router, tags=["ui"])

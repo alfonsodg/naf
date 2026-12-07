@@ -75,6 +75,8 @@ dependencies, model weights, voices, or prompt templates.
   - never vendor, patch, or fork `psycopg` inside this repository;
   - never build a single-file artefact that statically bundles it without
     revisiting this policy.
+- **`lameenc` is LGPL-3.0-or-later** (LAME, for the MP3 that Alexa streams, #69). It is used
+  unmodified from its published wheel, under the same two rules as `psycopg`.
 - **MPL-2.0** (`certifi`, `pathspec`) is file-level copyleft. Unmodified use
   carries no obligation beyond keeping notices. `pathspec` is development-only.
 - **Dev-only licences do not gate distribution.** `pytest`, `ruff`, `mypy`,

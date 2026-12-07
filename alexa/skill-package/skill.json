@@ -1,0 +1,92 @@
+{
+  "manifest": {
+    "publishingInformation": {
+      "locales": {
+        "es-US": {
+          "name": "Radar de noticias NAF",
+          "summary": "Escucha tus informes de noticias de NAF con sus fuentes.",
+          "description": "Skill personal: reproduce el último informe de NAF y prepara uno nuevo con lo publicado desde el último.",
+          "examplePhrases": [
+            "Alexa, abre radar de noticias",
+            "Alexa, pide a radar de noticias el último informe",
+            "Alexa, pide a radar de noticias que prepare un informe nuevo"
+          ],
+          "keywords": [
+            "noticias",
+            "informe",
+            "naf"
+          ]
+        },
+        "es-MX": {
+          "name": "Radar de noticias NAF",
+          "summary": "Escucha tus informes de noticias de NAF con sus fuentes.",
+          "description": "Skill personal: reproduce el último informe de NAF y prepara uno nuevo con lo publicado desde el último.",
+          "examplePhrases": [
+            "Alexa, abre radar de noticias",
+            "Alexa, pide a radar de noticias el último informe",
+            "Alexa, pide a radar de noticias que prepare un informe nuevo"
+          ],
+          "keywords": [
+            "noticias",
+            "informe",
+            "naf"
+          ]
+        },
+        "es-ES": {
+          "name": "Radar de noticias NAF",
+          "summary": "Escucha tus informes de noticias de NAF con sus fuentes.",
+          "description": "Skill personal: reproduce el último informe de NAF y prepara uno nuevo con lo publicado desde el último.",
+          "examplePhrases": [
+            "Alexa, abre radar de noticias",
+            "Alexa, pide a radar de noticias el último informe",
+            "Alexa, pide a radar de noticias que prepare un informe nuevo"
+          ],
+          "keywords": [
+            "noticias",
+            "informe",
+            "naf"
+          ]
+        }
+      },
+      "isAvailableWorldwide": true,
+      "testingInstructions": "Personal skill; development stage only.",
+      "category": "NEWS",
+      "distributionCountries": []
+    },
+    "apis": {
+      "custom": {
+        "endpoint": {
+          "uri": "https://naf.apulab.info/alexa",
+          "sslCertificateType": "Trusted"
+        },
+        "interfaces": [
+          {
+            "type": "AUDIO_PLAYER"
+          }
+        ]
+      }
+    },
+    "manifestVersion": "1.0",
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "es-US": {
+          "privacyPolicyUrl": "",
+          "termsOfUseUrl": ""
+        },
+        "es-MX": {
+          "privacyPolicyUrl": "",
+          "termsOfUseUrl": ""
+        },
+        "es-ES": {
+          "privacyPolicyUrl": "",
+          "termsOfUseUrl": ""
+        }
+      }
+    }
+  }
+}
