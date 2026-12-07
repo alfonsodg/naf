@@ -5,9 +5,11 @@ from .entities import Creator, ModelEntity
 from .feed_folders import FeedFolder
 from .ingestion import IngestionRun
 from .relation import EntryRelation
+from .task import BackgroundTask
 
 __all__ = [
     "AudioAsset",
+    "BackgroundTask",
     "Creator",
     "Digest",
     "DigestStory",

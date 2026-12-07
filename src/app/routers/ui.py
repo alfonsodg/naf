@@ -9,21 +9,21 @@ Spanish; the code stays English.
 from importlib import import_module
 from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from fastapi.responses import RedirectResponse, Response
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.adapters.llm.classifier import LLMClassifier
 from app.adapters.miniflux.client import MinifluxClient
 from app.adapters.storage.local import LocalAudioStorage
 from app.core.config import settings as app_settings
-from app.core.exceptions import CitationValidationError, MinifluxAPIError, ReportGenerationError, TTSError
+from app.core.exceptions import MinifluxAPIError, ReportGenerationError, TTSError
 from app.core.ports.classifier import Classifier
 from app.core.ports.feed_reader import FeedReader
 from app.core.ports.report_generator import ReportGenerator
 from app.core.ports.storage import AudioStorage
 from app.core.ports.tts import TTSProvider
-from app.db.session import get_session
+from app.db.session import get_session, get_session_factory
 from app.routers.ui_reading_support import SOURCE_ACTION_ERRORS, SOURCE_NOTICES, classified_count, folders_by_url
 from app.routers.ui_support import (
     FormError,
@@ -35,30 +35,27 @@ from app.routers.ui_support import (
     not_found,
     parse_request,
     render,
-    report_id,
     segments,
     stored_segments,
 )
 from app.schemas.classification import ClassificationCorrection
 from app.schemas.reports import ReportDetail
-from app.services.audio import AudioService
 from app.services.classification import ClassificationService
 from app.services.collector import normalize_feed
 from app.services.feed_folders import FeedFolderStore
 from app.services.reporting import ReportService
+from app.services.tasks import TaskDeps, TaskStore, run_audio_task, run_report_task
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
+FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
 
 NOTICES = {"audio": "El audio del informe está disponible."}
 ERRORS = {
-    "tts": "No se pudo generar el audio. El informe de texto sigue disponible y puedes volver a intentarlo.",
     "tts-config": "La síntesis de voz no está configurada en este despliegue.",
     "not-ready": "Solo un informe listo puede convertirse en audio.",
 }
-GENERATION_ERROR = "No se pudo generar el informe. Inténtalo de nuevo más tarde."
 READER_ERROR = "No se pudo consultar el lector de fuentes. Comprueba que Miniflux esté disponible."
-CITATIONS_ERROR = "El informe generado no tiene una fuente válida para cada afirmación. No se ha publicado."
 CLASSIFICATION_ERROR = (
     "No se pudo completar la clasificación de novedades: el proveedor del modelo no respondió. "
     "Las entradas ya clasificadas se conservaron y puedes volver a intentarlo."
@@ -121,8 +118,10 @@ async def index(request: Request, session: SessionDep) -> Response:
 
 
 @router.post("/ui/reports", response_model=None)
-async def create_report(request: Request, session: SessionDep) -> Response:
-    """Generate one report from the form and redirect to its edition."""
+async def create_report(
+    request: Request, session: SessionDep, factory: FactoryDep, background: BackgroundTasks
+) -> Response:
+    """Start a report as a background task and send the user to its waiting page (#67)."""
     form = await request.form()
     state = form_state(form)
     try:
@@ -132,15 +131,10 @@ async def create_report(request: Request, session: SessionDep) -> Response:
     if not app_settings.llm_model:
         message = "El generador de informes no está configurado; la historia sigue disponible."
         return render(request, "index.html", index_context(session, state, error=message), status_code=503)
-    try:
-        report = await ReportService(session, _reader(), _generator(), app_settings).create(payload)
-    except MinifluxAPIError:
-        return render(request, "index.html", index_context(session, state, error=READER_ERROR), status_code=502)
-    except CitationValidationError:
-        return render(request, "index.html", index_context(session, state, error=CITATIONS_ERROR), status_code=502)
-    except (ReportGenerationError, ImportError):
-        return render(request, "index.html", index_context(session, state, error=GENERATION_ERROR), status_code=502)
-    return RedirectResponse(f"/reports/{report_id(report)}", status_code=303)
+    task = TaskStore(session).create("report")
+    deps = TaskDeps(session_factory=factory, settings=app_settings, reader=_reader, generator=_generator)
+    background.add_task(run_report_task, cast(int, task.id), payload, deps)
+    return RedirectResponse(f"/tasks/{task.id}", status_code=303)
 
 
 @router.get("/reports/{report_id}", response_model=None)
@@ -163,13 +157,16 @@ async def read_report(report_id: int, request: Request, session: SessionDep) -> 
             "segments": segments(stored_segments(session, report_id), detail.stories),
             "notice": notice,
             "error": error,
+            "audio_task": TaskStore(session).active_audio(report_id),
         },
     )
 
 
 @router.post("/ui/reports/{report_id}/audio", response_model=None)
-async def generate_audio(report_id: int, request: Request, session: SessionDep) -> Response:
-    """Synthesize the edition and return to it with a recoverable notice."""
+async def generate_audio(
+    report_id: int, request: Request, session: SessionDep, factory: FactoryDep, background: BackgroundTasks
+) -> Response:
+    """Start the spoken edition as a background task; a running one is joined, not repeated."""
     row = ReportService.get_report(session, report_id)
     if row is None:
         return not_found(request, "No existe ningún informe con ese identificador.")
@@ -177,11 +174,13 @@ async def generate_audio(report_id: int, request: Request, session: SessionDep) 
         return _redirect(report_id, "error=tts-config")
     if row.status != "ready":
         return _redirect(report_id, "error=not-ready")
-    try:
-        await AudioService(session, _tts(), _audio_storage(), app_settings).generate(row)
-    except TTSError:
-        return _redirect(report_id, "error=tts")
-    return _redirect(report_id, "notice=audio")
+    store = TaskStore(session)
+    task = store.active_audio(report_id)
+    if task is None:
+        task = store.create("audio", report_id=report_id)
+        deps = TaskDeps(session_factory=factory, settings=app_settings, tts=_tts, storage=_audio_storage)
+        background.add_task(run_audio_task, cast(int, task.id), report_id, False, deps)
+    return RedirectResponse(f"/tasks/{task.id}", status_code=303)
 
 
 @router.get("/sources/{feed_id}/folders", response_model=None)

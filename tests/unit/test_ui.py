@@ -99,7 +99,7 @@ def test_index_lists_the_reports_and_the_creation_form(session: Session, wire: C
 
 
 def test_the_form_creates_a_report_through_the_service(session: Session, wire: Callable[..., None]) -> None:
-    """The form reaches the report service and redirects to the stored edition."""
+    """The form starts a background task that stores the edition and leads to it (#67)."""
     reader = FakeReader([entry(7, "2026-11-23T09:00:00Z")])
     generator = FakeGenerator()
     wire(reader, generator)
@@ -107,32 +107,33 @@ def test_the_form_creates_a_report_through_the_service(session: Session, wire: C
     response = client.post("/ui/reports", data=report_form(), follow_redirects=False)
 
     assert response.status_code == 303
+    assert response.headers["location"].startswith("/tasks/")
     stored = _stored(session)
-    assert response.headers["location"] == f"/reports/{stored.id}"
+    done = client.get(response.headers["location"], follow_redirects=False)
+    assert done.headers["location"] == f"/reports/{stored.id}"
     assert stored.title == "Radar semanal"
     assert stored.filters["tags"] == ["ai", "modelos"]
     assert stored.filters["search"] == "modelo"
     assert stored.filters["max_entries"] == 5
     assert generator.calls[0]["entries"][0]["entry_id"] == 7
 
-    page = client.get(response.headers["location"])
+    page = client.get(done.headers["location"])
     assert page.status_code == 200
     assert "Radar semanal" in page.text
 
 
 def test_a_generation_error_re_renders_the_form(session: Session, wire: Callable[..., None]) -> None:
-    """A provider failure keeps the input, explains it in Spanish, and leaks nothing."""
+    """A provider failure is explained in Spanish on the task page and leaks nothing (#67)."""
     generator = FakeGenerator()
     generator.error = ReportGenerationError("provider rejected the request with key sk-secret")
     wire(FakeReader([entry(7, "2026-11-23T09:00:00Z")]), generator)
 
     response = client.post("/ui/reports", data=report_form())
 
-    assert response.status_code == 502
+    assert response.status_code == 200
     assert "No se pudo generar el informe" in response.text
     assert "sk-secret" not in response.text
-    assert 'value="modelo"' in response.text
-    assert '<form method="post" action="/ui/reports"' in response.text
+    assert 'href="/"' in response.text
 
 
 def test_the_report_renders_stories_citations_and_the_synced_player(
@@ -195,7 +196,7 @@ def test_a_report_without_audio_offers_generation(session: Session, wire: Callab
 
 
 def test_the_audio_action_generates_and_redirects(session: Session, wire: Callable[..., None]) -> None:
-    """The audio button synthesizes the edition and returns to it with a notice."""
+    """The audio button starts a task that synthesizes the edition and returns to it (#67)."""
     storage = FakeStorage()
     wire(FakeReader(), FakeGenerator(), tts=FakeTTS(), storage=storage)
     digest = make_report(session)
@@ -203,17 +204,19 @@ def test_the_audio_action_generates_and_redirects(session: Session, wire: Callab
     response = client.post(f"/ui/reports/{digest.id}/audio", follow_redirects=False)
 
     assert response.status_code == 303
-    assert response.headers["location"] == f"/reports/{digest.id}?notice=audio"
+    assert response.headers["location"].startswith("/tasks/")
+    done = client.get(response.headers["location"], follow_redirects=False)
+    assert done.headers["location"] == f"/reports/{digest.id}?notice=audio"
     session.refresh(digest)
     assert digest.has_audio is True
     assert len(storage.files) == 1
-    page = client.get(response.headers["location"])
+    page = client.get(done.headers["location"])
     assert "El audio del informe está disponible." in page.text
     assert '<audio id="report-audio"' in page.text
 
 
 def test_a_tts_error_keeps_the_text_and_offers_a_retry(session: Session, wire: Callable[..., None]) -> None:
-    """A speech failure keeps the text edition and the generation action."""
+    """A speech failure ends the task as failed and links back to the edition (#67)."""
     tts = FakeTTS()
     tts.error = TTSError("engine failed")
     wire(FakeReader(), FakeGenerator(), tts=tts, storage=FakeStorage())
@@ -224,7 +227,7 @@ def test_a_tts_error_keeps_the_text_and_offers_a_retry(session: Session, wire: C
     assert response.status_code == 200
     assert "No se pudo generar el audio" in response.text
     assert "sigue disponible" in response.text
-    assert "Generar audio" in response.text
+    assert f'href="/reports/{digest.id}"' in response.text
     session.refresh(digest)
     assert digest.has_audio is False
 

@@ -163,6 +163,7 @@ metadata; errors use the documented envelope
 | `POST` | `/api/v1/opml/import` | Deprecated: stores the OPML without validating its feeds |
 | `POST` | `/api/v1/collect` | Run one pass, optionally from a publication cutoff |
 | `POST` | `/api/v1/entries/mark-all-read` | Mark a feed, a category, or every entry as read |
+| `GET` | `/api/v1/tasks/{task_id}` | State of a background report or audio task |
 | `POST` | `/api/v1/reports` | Generate and store one cited report, selecting feeds, folders, or categories |
 | `GET` | `/api/v1/reports` | List the stored reports, newest first |
 | `GET` | `/api/v1/reports/{report_id}` | One report with its stories and citations |
@@ -292,6 +293,16 @@ report keeps the oldest ones, so the cursor stops at the newest entry kept and
 the next `since_last` report starts with the entries this one left out. The
 edition `meta` records `matched_count`, `entry_count`, and `omitted_count`.
 
+Long operations do not depend on one connection staying open (#67). With the
+header `Prefer: respond-async` (RFC 7240), `POST /api/v1/reports` and
+`POST /api/v1/reports/{id}/audio` answer `202` with a task and a `Location`
+to follow (`GET /api/v1/tasks/{id}`: `queued`, `running`, `done`, `failed`);
+without it they keep waiting for the result as before. The web pages always use
+tasks: "Generar informe" and "Generar audio" open a page that reloads itself
+until the edition is ready, a second audio request for the same edition joins
+the running one, and a restart marks unfinished tasks as failed so they can be
+retried.
+
 - Every story carries its claims and the citations that support them; the
   adapter fills each citation's URL, title, and author from the stored entry, so
   the model cannot invent them. One repair attempt is allowed before the edition
@@ -348,9 +359,10 @@ second deployment, and the browser never talks to Miniflux directly. The pages c
 | `POST` | `/ui/entries/{entry_id}/star` | Star or unstar one entry |
 | `POST` | `/ui/entries/mark-all-read` | Mark the current feed, category, or everything as read |
 | `GET` | `/` | Report history and the report creation form |
-| `POST` | `/ui/reports` | Generate one report and redirect to its edition |
+| `POST` | `/ui/reports` | Start a report task and redirect to its waiting page |
+| `GET` | `/tasks/{task_id}` | Waiting page of a task; redirects to the edition when done |
 | `GET` | `/reports/{report_id}` | Report, citations, audio player, and synced transcript |
-| `POST` | `/ui/reports/{report_id}/audio` | Synthesize the spoken edition and redirect back |
+| `POST` | `/ui/reports/{report_id}/audio` | Start (or join) the audio task and redirect to its waiting page |
 | `GET` | `/sources` | Feeds with category, folders, last check, and their actions |
 | `POST` | `/ui/feeds` | Validate and add one feed |
 | `POST` | `/ui/feeds/intake` | Import a pasted URL list or an uploaded OPML file |

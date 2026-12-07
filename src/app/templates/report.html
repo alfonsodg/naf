@@ -62,6 +62,8 @@
     {% else %}
     <p class="hint">Esta edición todavía no tiene una transcripción por segmentos.</p>
     {% endif %}
+    {% elif audio_task %}
+    <p role="status"><span class="spinner spinner--accent" aria-hidden="true"></span> Generando el audio de este informe. <a href="/tasks/{{ audio_task.id }}">Ver el progreso</a>.</p>
     {% elif report.status == "ready" %}
     <p>Este informe aún no tiene audio. Genera la versión hablada cuando quieras; el texto no cambia.</p>
     <form method="post" action="/ui/reports/{{ report.report_id }}/audio">

@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.logging import configure_logging, get_logger
+from app.db.session import SessionLocal
 from app.routers import (
     classification,
     entries,
@@ -19,10 +20,12 @@ from app.routers import (
     metrics,
     relations,
     reports,
+    tasks,
     ui,
     ui_feeds,
     ui_reading,
 )
+from app.services.tasks import recover_interrupted
 
 logger = get_logger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -33,8 +36,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Configure logging on startup and record the effective configuration."""
     configure_logging()
     logger.info("starting %s %s", settings.app_name, settings.app_version)
+    _recover_tasks()
     yield
     logger.info("stopping %s", settings.app_name)
+
+
+def _recover_tasks() -> None:
+    """Fail the background tasks a restart interrupted, so they can be retried (#67).
+
+    A database that is not reachable yet must not stop the service from
+    starting: the failure is logged and the tasks stay as they are.
+    """
+    try:
+        with SessionLocal() as session:
+            count = recover_interrupted(session)
+    except Exception:  # startup must not depend on the database being ready
+        logger.warning("could not recover interrupted background tasks", exc_info=True)
+        return
+    if count:
+        logger.info("marked %s interrupted background tasks as failed", count)
 
 
 app = FastAPI(
@@ -54,7 +74,9 @@ app.include_router(metrics.router, prefix=settings.api_prefix, tags=["metrics"])
 app.include_router(maintenance.router, prefix=settings.api_prefix, tags=["maintenance"])
 app.include_router(relations.router, prefix=settings.api_prefix, tags=["relations"])
 app.include_router(reports.router, prefix=settings.api_prefix, tags=["reports"])
+app.include_router(tasks.api_router, prefix=settings.api_prefix, tags=["tasks"])
 app.include_router(ui.router, tags=["ui"])
+app.include_router(tasks.router, tags=["ui"])
 app.include_router(ui_reading.router, tags=["ui"])
 app.include_router(ui_feeds.router, tags=["ui"])
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

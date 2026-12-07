@@ -36,6 +36,12 @@ class Settings(BaseSettings):
         default="UTC",
         description="IANA timezone used to render instants on the web pages; the API always serves UTC",
     )
+    task_refresh_seconds: int = Field(
+        default=3,
+        ge=1,
+        le=60,
+        description="Seconds between reloads of the page that waits for a background task",
+    )
     mark_read_on_view: bool = Field(
         default=True,
         description="Mark an entry as read when its page is opened",
