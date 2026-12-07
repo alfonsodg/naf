@@ -82,7 +82,7 @@ any other interface bypasses the proxy and is forbidden.
 | `NAF_PROXY_PORT` | `18082` | Host port that publishes the proxy container port 8080 |
 | `NAF_PROXY_HTPASSWD` | `../proxy/htpasswd` | Host path of the password file, mounted read-only at `/etc/nginx/htpasswd` |
 
-The config is tracked at `deploy/proxy/nginx.conf`: `/alexa` and `/alexa/audio/` opt out of Basic auth because Alexa cannot send it; the app verifies Alexa's signature and the signed audio links instead, and the proxy limits them to 5 requests per second (#69). Otherwise: `server_tokens off`, a 300 s
+The config is tracked at `deploy/proxy/nginx.conf`: `/alexa` and `/alexa/audio/` opt out of Basic auth because Alexa cannot send it; the app verifies Alexa's signature and the signed audio links instead, and the proxy limits them to 5 requests per second (#69). The file is a single-file bind mount: after a checkout that changes it, run `docker compose up -d --force-recreate proxy`, because the running container keeps reading the old file. Otherwise: `server_tokens off`, a 300 s
 read timeout for report generation and audio synthesis, an 8 MB body limit, and
 a request limit on `POST /api/v1/reports` (1 request/s, burst 10). `/health` is
 the only unauthenticated path, so the container healthcheck and an external
