@@ -299,3 +299,22 @@ def test_a_byte_range_is_served_partially(session: Session, wire: Callable[..., 
     assert part.status_code == 206 and part.content == whole[10:20]
     assert part.headers["content-range"] == f"bytes 10-19/{len(whole)}"
     assert beyond.status_code == 416
+
+
+def test_only_16_bit_wav_is_encoded() -> None:
+    """The synthesizer writes 16-bit PCM; anything else is refused, not mangled."""
+    import io
+    import wave
+
+    from app.services.mp3 import mp3_name, wav_to_mp3
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(1)
+        handle.setframerate(8000)
+        handle.writeframes(bytes(800))
+
+    with pytest.raises(ValueError):
+        wav_to_mp3(buffer.getvalue(), 64)
+    assert mp3_name("/data/audio/report-1.wav") == "/data/audio/report-1.mp3"

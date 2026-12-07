@@ -35,7 +35,7 @@ NEW_REPORT = (
 )
 LAST_STORY = "Es la última historia del informe."
 UNSUPPORTED = "Esa opción no está disponible en los informes."
-TOKEN_PREFIX = "report-"  # noqa: S105 - a stream token prefix, not a secret
+STREAM_PREFIX = "report-"
 STOP_INTENTS = {"AMAZON.PauseIntent", "AMAZON.StopIntent", "AMAZON.CancelIntent"}
 UNSUPPORTED_INTENTS = {
     "AMAZON.LoopOnIntent",
@@ -187,15 +187,15 @@ class AlexaSkill:
             self.settings.alexa_audio_ttl_seconds,
             self.now,
         )
-        stream = {"url": url, "token": f"{TOKEN_PREFIX}{report_id}", "offsetInMilliseconds": max(0, offset_ms)}
+        stream = {"url": url, "token": f"{STREAM_PREFIX}{report_id}", "offsetInMilliseconds": max(0, offset_ms)}
         return {"type": "AudioPlayer.Play", "playBehavior": "REPLACE_ALL", "audioItem": {"stream": stream}}
 
 
 def _report_of(token: str) -> int | None:
     """Read the edition id from a stream token."""
-    if not token.startswith(TOKEN_PREFIX):
+    if not token.startswith(STREAM_PREFIX):
         return None
     try:
-        return int(token[len(TOKEN_PREFIX) :])
+        return int(token[len(STREAM_PREFIX) :])
     except ValueError:
         return None
