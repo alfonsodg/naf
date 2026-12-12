@@ -13,7 +13,7 @@ from tests.reading_fixtures import settings_with
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import app
-from app.routers import auth, auth_guard
+from app.routers import auth, auth_guard, ui_support
 from app.services.auth import LoginThrottle, UserStore, hash_password, setup_code, verify_password
 
 BASE = "https://testserver"
@@ -33,6 +33,7 @@ def session(monkeypatch: pytest.MonkeyPatch) -> Iterator[Session]:
     monkeypatch.setattr(auth_guard, "app_settings", config)
     monkeypatch.setattr(auth_guard, "SessionLocal", factory)
     monkeypatch.setattr(auth, "app_settings", config)
+    monkeypatch.setattr(ui_support, "app_settings", config)
     monkeypatch.setattr(auth, "THROTTLE", LoginThrottle(max_failures=3, window_seconds=300))
     try:
         yield opened
