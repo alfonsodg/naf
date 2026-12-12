@@ -36,6 +36,15 @@ class Settings(BaseSettings):
         default="UTC",
         description="IANA timezone used to render instants on the web pages; the API always serves UTC",
     )
+    auth_required: bool = Field(default=True, description="Require a signed-in session for pages and the API")
+    session_secret: str = Field(
+        default="",
+        description="Secret that signs the session cookie; empty uses a per-process secret and logs a warning",
+    )
+    session_days: int = Field(default=30, ge=1, le=365, description="Days a remembered session lasts")
+    api_token: str = Field(default="", description="Bearer token for scripts calling the API; empty disables it")
+    login_max_failures: int = Field(default=5, ge=1, le=50, description="Failed logins allowed per client window")
+    login_window_seconds: int = Field(default=900, ge=60, le=86400, description="Window of the failed-login limit")
     public_url: str = Field(
         default="",
         description="HTTPS address the outside reaches NAF at; Alexa downloads the audio from it",

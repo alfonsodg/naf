@@ -26,14 +26,22 @@
         </span>
         <span>naf <span class="brand__tagline">· noticias con fuentes y audio</span></span>
       </a>
+      {% if request.state.user %}
       <nav class="site-nav" aria-label="Navegación principal">
         <ul>
           <li><a href="/read"{% if request.url.path.startswith("/read") %} aria-current="page"{% endif %}>Lectura</a></li>
           <li><a href="/"{% if request.url.path == "/" or request.url.path.startswith("/reports") %} aria-current="page"{% endif %}>Informes</a></li>
           <li><a href="/sources"{% if request.url.path.startswith("/sources") %} aria-current="page"{% endif %}>Fuentes</a></li>
           <li><a href="/classifications"{% if request.url.path == "/classifications" %} aria-current="page"{% endif %}>Clasificación</a></li>
+          <li><a href="/account"{% if request.url.path == "/account" %} aria-current="page"{% endif %}>Cuenta</a></li>
+          <li>
+            <form method="post" action="/logout" class="nav-form">
+              <button type="submit" class="nav-button">Salir</button>
+            </form>
+          </li>
         </ul>
       </nav>
+      {% endif %}
     </div>
   </header>
   <main id="contenido" class="page" tabindex="-1">
