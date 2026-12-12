@@ -226,3 +226,14 @@ def test_the_signed_in_navigation_offers_account_and_logout(session: Session) ->
 
     assert 'href="/account"' in page and 'action="/logout"' in page
     assert 'href="/read"' not in anonymous
+
+
+def test_the_proxy_limits_login_attempts_but_not_the_page() -> None:
+    """Opening the login view must never hit the attempt limit; posting it does."""
+    from pathlib import Path
+
+    conf = (Path(__file__).resolve().parents[2] / "deploy" / "proxy" / "nginx.conf").read_text(encoding="utf-8")
+
+    assert "auth_basic" not in conf
+    assert "map $request_method $login_attempt" in conf
+    assert "limit_req_zone $login_attempt zone=login" in conf
