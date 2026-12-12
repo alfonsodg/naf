@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Entrar · naf{% endblock %}
+{% block content %}
+<section class="auth-card card" aria-labelledby="titulo">
+  <p class="eyebrow">naf · noticias con fuentes y audio</p>
+  <h1 id="titulo">Entrar</h1>
+  {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+      <label for="username">Usuario</label>
+      <input type="text" id="username" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus maxlength="50">
+    </div>
+    <div class="field">
+      <label for="password">Clave</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="remember" name="remember" value="1" checked>
+      <label for="remember">Recordarme en este dispositivo</label>
+    </div>
+    <button type="submit" class="button auth-card__submit">Entrar</button>
+  </form>
+</section>
+{% endblock %}

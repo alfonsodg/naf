@@ -117,6 +117,11 @@ services:
       NAF_READING_PAGE_SIZE: ${NAF_READING_PAGE_SIZE:-30}
       # Reload cadence of the page that waits for a report or an audio (#67).
       NAF_TASK_REFRESH_SECONDS: ${NAF_TASK_REFRESH_SECONDS:-3}
+      # Login (#70): the account lives in the database; these sign the session
+      # and enable an optional bearer token for scripts.
+      NAF_SESSION_SECRET: ${NAF_SESSION_SECRET:-}
+      NAF_SESSION_DAYS: ${NAF_SESSION_DAYS:-30}
+      NAF_API_TOKEN: ${NAF_API_TOKEN:-}
       # Alexa skill (#69): empty skill id turns the endpoint off.
       NAF_PUBLIC_URL: ${NAF_PUBLIC_URL:-}
       NAF_ALEXA_SKILL_ID: ${NAF_ALEXA_SKILL_ID:-}
@@ -152,7 +157,6 @@ services:
       # deploy/proxy. The config is included by the stock nginx.conf inside
       # its http block.
       - ../proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ${NAF_PROXY_HTPASSWD:?NAF_PROXY_HTPASSWD is required}:/etc/nginx/htpasswd:ro
     ports:
       - "${NAF_PROXY_PORT:-18082}:8080"
     healthcheck:

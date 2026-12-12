@@ -12,6 +12,7 @@ from app.core.logging import configure_logging, get_logger
 from app.db.session import SessionLocal
 from app.routers import (
     alexa,
+    auth,
     classification,
     entries,
     feeds,
@@ -26,6 +27,8 @@ from app.routers import (
     ui_feeds,
     ui_reading,
 )
+from app.routers.auth_guard import AuthGuard
+from app.services.auth import UserStore, setup_code
 from app.services.tasks import recover_interrupted
 
 logger = get_logger(__name__)
@@ -38,6 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     logger.info("starting %s %s", settings.app_name, settings.app_version)
     _recover_tasks()
+    _announce_setup()
     yield
     logger.info("stopping %s", settings.app_name)
 
@@ -56,6 +60,20 @@ def _recover_tasks() -> None:
         return
     if count:
         logger.info("marked %s interrupted background tasks as failed", count)
+
+
+def _announce_setup() -> None:
+    """Log the one-time setup code while no account exists (#70)."""
+    if not settings.auth_required:
+        return
+    if not settings.session_secret:
+        logger.warning("NAF_SESSION_SECRET is empty; sessions end when the service restarts")
+    try:
+        with SessionLocal() as session:
+            if UserStore(session).count() == 0:
+                setup_code()
+    except Exception:  # startup must not depend on the database being ready
+        logger.warning("could not check for an existing account", exc_info=True)
 
 
 app = FastAPI(
@@ -77,10 +95,12 @@ app.include_router(relations.router, prefix=settings.api_prefix, tags=["relation
 app.include_router(reports.router, prefix=settings.api_prefix, tags=["reports"])
 app.include_router(tasks.api_router, prefix=settings.api_prefix, tags=["tasks"])
 app.include_router(alexa.router, tags=["alexa"])
+app.include_router(auth.router, tags=["auth"])
 app.include_router(ui.router, tags=["ui"])
 app.include_router(tasks.router, tags=["ui"])
 app.include_router(ui_reading.router, tags=["ui"])
 app.include_router(ui_feeds.router, tags=["ui"])
+app.add_middleware(AuthGuard)
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

@@ -9,6 +9,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Added
 
+- Login view (#70): the browser's Basic auth popup is gone. The owner creates
+  his account in `/setup` with a one-time code from the log, signs in at
+  `/login`, and changes the password at `/account`; signed session cookie,
+  same-origin check on every form, per-client failure limit, optional API
+  bearer token.
 - Alexa skill (#69): `POST /alexa` plays the newest report on an Echo, starts its
   audio when missing, and runs a new "since the last one" report with its audio
   by voice; pause, resume, next and previous story. Every request is verified as

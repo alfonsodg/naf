@@ -69,35 +69,39 @@ The NAF API keeps its own loopback publication: publishing the reader does not p
 the API, which has no authentication layer of its own. The edge proxy below is the
 only public surface.
 
-## Public API surface (auth proxy)
+## Sign-in and the edge proxy
 
-The API has no authentication of its own, so its only public surface is the
-`proxy` service: an nginx container that terminates HTTP Basic authentication
-and forwards to `http://naf:8000` over the compose network. The API keeps its
-loopback publication (`127.0.0.1:<NAF_PORT>:8000`); publishing port 8000 on
-any other interface bypasses the proxy and is forbidden.
+NAF signs its user in with its own login view (#70). The account lives in the
+NAF database with a salted scrypt hash; nothing about it is in a configuration
+file. On a fresh database the service writes a one-time **setup code** to its
+log (`docker compose logs naf | grep "setup code"`); `/setup` asks for that code
+and lets the owner choose his username and password, and disappears once an
+account exists. `/account` changes the password.
+
+The session is a signed cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); a
+state-changing request must come from the same origin. Without a session a page
+redirects to `/login` and the API answers `401` JSON, unless the request carries
+`Authorization: Bearer <NAF_API_TOKEN>`. Public paths: `/health`, `/login`,
+`/setup`, `/static/`, and `/alexa` (Alexa's own verification, #69).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `NAF_SESSION_SECRET` | empty | Signs the session cookie; `openssl rand -hex 32`. Empty means sessions end on restart |
+| `NAF_SESSION_DAYS` | `30` | Days a remembered session lasts |
+| `NAF_API_TOKEN` | empty | Optional bearer token for scripts |
 | `NAF_PROXY_PORT` | `18082` | Host port that publishes the proxy container port 8080 |
-| `NAF_PROXY_HTPASSWD` | `../proxy/htpasswd` | Host path of the password file, mounted read-only at `/etc/nginx/htpasswd` |
 
-The config is tracked at `deploy/proxy/nginx.conf`: `/alexa` and `/alexa/audio/` opt out of Basic auth because Alexa cannot send it; the app verifies Alexa's signature and the signed audio links instead, and the proxy limits them to 5 requests per second (#69). The file is a single-file bind mount: after a checkout that changes it, run `docker compose up -d --force-recreate proxy`, because the running container keeps reading the old file. Otherwise: `server_tokens off`, a 300 s
-read timeout for report generation and audio synthesis, an 8 MB body limit, and
-a request limit on `POST /api/v1/reports` (1 request/s, burst 10). `/health` is
-the only unauthenticated path, so the container healthcheck and an external
-liveness probe work; every other path answers `401` without credentials.
+The `proxy` service is an nginx container in front of `http://naf:8000`; it no
+longer asks for credentials. The API keeps its loopback publication
+(`127.0.0.1:<NAF_PORT>:8000`); publishing port 8000 elsewhere bypasses the
+proxy's limits and is forbidden. The config is tracked at
+`deploy/proxy/nginx.conf`: `server_tokens off`, a 300 s read timeout, an 8 MB
+body limit, request limits on `POST /api/v1/reports` (1 request/s, burst 10),
+`/login` (10 per minute) and `/alexa` (5 per second). It is a single-file bind
+mount: after a checkout that changes it, run
+`docker compose up -d --force-recreate proxy`.
 
-The password file is a deployment artefact and lives outside the repository: in
-a deployment, point `NAF_PROXY_HTPASSWD` at an absolute path outside the
-checkout, such as `/srv/naf/proxy/htpasswd`. Create it with
-`htpasswd -c -B <path> <user>` under `umask 077`, which leaves it at mode
-`0600` while the password is written, then set `0644` so the nginx worker can
-read it through the read-only mount. It is never committed, never copied into
-an image, and never written into the compose file; the repository default
-`deploy/proxy/htpasswd` is gitignored only as a local convenience.
-
-Plain HTTP sends the credentials in clear. A hosted deployment therefore
+Plain HTTP would send the session cookie in clear, and the cookie is `Secure`, so a browser only sends it over HTTPS. A hosted deployment therefore
 publishes the proxy on loopback only and puts TLS in front of it, as the next
 section describes; the public port is for a local stack.
 
@@ -134,7 +138,7 @@ Steps, in order:
    `429` and render without styles. Run `nginx -t` and reload, never restart,
    because the host Nginx serves other projects too.
 5. Verify: `http://` answers 301, `https://<service>.apulab.info/health` 200,
-   and any other path 401 without credentials.
+   and any page redirects to `/login` without a session.
 
 The renewal is the host's certbot timer. The site file lives on the host and is
 not tracked, because it carries the host's hostnames and ports.

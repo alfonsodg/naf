@@ -84,6 +84,26 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
 }
 
+.nav-form {
+  margin: 0;
+}
+
+.nav-button {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--header-text);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
 .site-header :focus-visible {
   outline-color: var(--header-text);
 }

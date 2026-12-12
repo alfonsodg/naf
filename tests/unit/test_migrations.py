@@ -11,7 +11,7 @@ def _script() -> ScriptDirectory:
 
 def test_the_chain_has_exactly_one_head() -> None:
     """Two heads would make the deployed schema ambiguous."""
-    assert _script().get_heads() == ["d4e5f6a7b8c9"]
+    assert _script().get_heads() == ["e5f6a7b8c9d0"]
 
 
 def test_every_revision_defines_upgrade_and_downgrade() -> None:
