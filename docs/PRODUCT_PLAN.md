@@ -678,7 +678,8 @@ may only change through an explicit new decision.
 
 Consequences worth stating, because they constrain later work:
 
-- The single-user model means no authentication layer in the MVP; the service must
+- The single-user model meant no authentication layer in the MVP (superseded by
+  the login view of #70, after decision 11); the service must
   therefore never be exposed publicly without one.
 - "Web only" fixes the interface, not the API shape: the REST surface stays
   versioned so a second client is a client, not a rewrite.

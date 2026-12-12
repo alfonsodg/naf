@@ -212,3 +212,16 @@ def test_the_login_page_uses_the_site_design(session: Session) -> None:
     assert '<form method="post" action="/login"' in page
     assert 'autocomplete="username"' in page and 'autocomplete="current-password"' in page
     assert 'name="next" value="/read"' in page and "/static/tokens.css" in page
+
+
+def test_the_signed_in_navigation_offers_account_and_logout(session: Session) -> None:
+    """Account and logout appear only with a session; the login view shows no menu."""
+    _owner(session)
+    client = _client()
+    anonymous = client.get("/login").text
+    _login(client)
+
+    page = client.get("/").text
+
+    assert 'href="/account"' in page and 'action="/logout"' in page
+    assert 'href="/read"' not in anonymous

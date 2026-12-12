@@ -400,6 +400,15 @@ Entry content is sanitized again with `nh3` before it is rendered, and every
 action is a form post that redirects to a local page, so the pages work without
 JavaScript.
 
+## Sign-in
+
+NAF has its own login view (#70): no browser popup. On the first visit `/setup`
+asks for the one-time code the service writes to its log and lets the owner
+choose his username and password; `/account` changes the password later.
+Sessions are signed `HttpOnly`, `Secure`, `SameSite=Lax` cookies, state-changing
+requests must come from the same origin, failed logins are limited per client,
+and scripts can call the API with `Authorization: Bearer <NAF_API_TOKEN>`.
+
 ## Alexa
 
 A personal Alexa skill plays the newest report on an Echo and asks NAF for a new

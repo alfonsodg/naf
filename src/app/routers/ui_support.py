@@ -46,7 +46,7 @@ def render(request: Request, name: str, context: dict[str, Any], status_code: in
     return templates.TemplateResponse(
         request,
         name,
-        {**context, "status_labels": STATUS_LABELS},
+        {**context, "status_labels": STATUS_LABELS, "auth_required": app_settings.auth_required},
         status_code=status_code,
     )
 
