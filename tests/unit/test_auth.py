@@ -132,7 +132,7 @@ def test_login_never_redirects_off_site(session: Session) -> None:
 
 
 def test_wrong_credentials_are_explained_and_throttled(session: Session) -> None:
-    """A failure says so in Spanish; after the limit even the right password waits."""
+    """A failure says so in English; after the limit even the right password waits."""
     _owner(session)
     client = _client()
 

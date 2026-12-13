@@ -1,58 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Lectura · naf{% endblock %}
+{% block title %}Reading · naf{% endblock %}
 {% block content %}
-<section class="hero hero--compact" aria-labelledby="titulo">
-  <p class="eyebrow">Tus fuentes</p>
-  <h1 id="titulo">Lectura</h1>
-  <p>{{ total }} {{ "entrada" if total == 1 else "entradas" }} con los filtros actuales.</p>
+<section class="hero hero--compact" aria-labelledby="title">
+  <p class="eyebrow">Your sources</p>
+  <h1 id="title">Reading</h1>
+  <p>{{ total }} {{ "entry" if total == 1 else "entries" }} with the current filters.</p>
 </section>
 
 {% if notice %}<p class="alert alert--ok" role="status">{{ notice }}</p>{% endif %}
-{% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/read">Volver a intentarlo</a>.</p>{% endif %}
+{% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/read">Try again</a>.</p>{% endif %}
 
-<form method="get" action="/read" class="card filters" aria-label="Filtros de lectura">
+<form method="get" action="/read" class="card filters" aria-label="Reading filters">
   <div class="field filters__search">
-    <label for="search">Buscar</label>
-    <input type="search" id="search" name="search" value="{{ state.search }}" placeholder="modelo, seguridad, investigación">
+    <label for="search">Search</label>
+    <input type="search" id="search" name="search" value="{{ state.search }}" placeholder="model, security, research">
   </div>
   <div class="field">
-    <label for="status">Estado</label>
+    <label for="status">Status</label>
     <select id="status" name="status">
-      {% for value, label in [("unread", "Sin leer"), ("read", "Leídas"), ("all", "Todas")] %}
+      {% for value, label in [("unread", "Unread"), ("read", "Read"), ("all", "All")] %}
       <option value="{{ value }}"{% if state.status == value %} selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
   </div>
   <div class="field">
-    <label for="feed_id">Fuente</label>
+    <label for="feed_id">Source</label>
     <select id="feed_id" name="feed_id">
-      <option value="">Todas</option>
+      <option value="">All</option>
       {% for feed in feeds %}<option value="{{ feed.feed_id }}"{% if state.feed_id == feed.feed_id|string %} selected{% endif %}>{{ feed.title or feed.url }}</option>{% endfor %}
     </select>
   </div>
   <div class="field">
-    <label for="category_id">Categoría</label>
+    <label for="category_id">Category</label>
     <select id="category_id" name="category_id">
-      <option value="">Todas</option>
+      <option value="">All</option>
       {% for category in categories %}<option value="{{ category.id }}"{% if state.category_id == category.id|string %} selected{% endif %}>{{ category.title }}</option>{% endfor %}
     </select>
   </div>
   {% if folders %}
   <div class="field">
-    <label for="folder">Carpeta</label>
+    <label for="folder">Folder</label>
     <select id="folder" name="folder">
-      <option value="">Todas</option>
+      <option value="">All</option>
       {% for folder in folders %}<option value="{{ folder }}"{% if state.folder == folder %} selected{% endif %}>{{ folder }}</option>{% endfor %}
     </select>
   </div>
   {% endif %}
   <div class="check">
     <input type="checkbox" id="starred" name="starred" value="1"{% if state.starred %} checked{% endif %}>
-    <label for="starred">Solo favoritas</label>
+    <label for="starred">Starred only</label>
   </div>
   <div class="filters__actions">
-    <button type="submit" class="button">Filtrar</button>
-    <a class="link-button" href="/read">Limpiar</a>
+    <button type="submit" class="button">Filter</button>
+    <a class="link-button" href="/read">Clear</a>
   </div>
 </form>
 
@@ -60,7 +60,7 @@
   <form method="post" action="/ui/entries/mark-all-read">
     {% if state.feed_id %}<input type="hidden" name="feed_id" value="{{ state.feed_id }}">
     {% elif state.category_id %}<input type="hidden" name="category_id" value="{{ state.category_id }}">{% endif %}
-    <button type="submit" class="link-button">✓ Marcar todo como leído{% if state.feed_id %} en esta fuente{% elif state.category_id %} en esta categoría{% endif %}</button>
+    <button type="submit" class="link-button">✓ Mark all as read{% if state.feed_id %} in this source{% elif state.category_id %} in this category{% endif %}</button>
   </form>
 </div>
 
@@ -68,24 +68,24 @@
 <ul class="entry-list">
   {% for entry in entries %}
   <li class="entry-card{% if entry.status == 'read' %} entry-card--read{% endif %}">
-    <a class="entry-card__title" href="/read/{{ entry.entry_id }}">{{ entry.title or "Sin título" }}</a>
+    <a class="entry-card__title" href="/read/{{ entry.entry_id }}">{{ entry.title or "Untitled" }}</a>
     <p class="entry-card__meta">
-      <span class="chip chip--news">{{ entry.feed_title or "Fuente" }}</span>
+      <span class="chip chip--news">{{ entry.feed_title or "Source" }}</span>
       {% if entry.published_at %}<span>{{ entry.published_at | instant }}</span>{% endif %}
       {% if entry.author %}<span>{{ entry.author }}</span>{% endif %}
       {% if entry.reading_time %}<span>{{ entry.reading_time }} min</span>{% endif %}
-      {% if entry.starred %}<span class="badge badge--official"><span aria-hidden="true">★</span> Favorita</span>{% endif %}
+      {% if entry.starred %}<span class="badge badge--official"><span aria-hidden="true">★</span> Starred</span>{% endif %}
     </p>
     <div class="entry-card__actions">
       <form method="post" action="/ui/entries/{{ entry.entry_id }}/status">
         <input type="hidden" name="status" value="{{ 'unread' if entry.status == 'read' else 'read' }}">
         <input type="hidden" name="next" value="{{ here }}">
-        <button type="submit" class="link-button">{{ "Marcar sin leer" if entry.status == "read" else "Marcar leída" }}</button>
+        <button type="submit" class="link-button">{{ "Mark unread" if entry.status == "read" else "Mark read" }}</button>
       </form>
       <form method="post" action="/ui/entries/{{ entry.entry_id }}/star">
         <input type="hidden" name="starred" value="{{ '0' if entry.starred else '1' }}">
         <input type="hidden" name="next" value="{{ here }}">
-        <button type="submit" class="link-button">{{ "☆ Quitar favorita" if entry.starred else "★ Favorita" }}</button>
+        <button type="submit" class="link-button">{{ "☆ Unstar" if entry.starred else "★ Star" }}</button>
       </form>
       {% if entry.url %}<a class="link-button" href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">Original ↗</a>{% endif %}
     </div>
@@ -93,13 +93,13 @@
   {% endfor %}
 </ul>
 {% if pages.previous or pages.next %}
-<nav class="pager" aria-label="Paginación">
-  {% if pages.previous %}<a class="link-button" href="{{ pages.previous }}">← Anterior</a>{% endif %}
-  <span>Página {{ pages.page }} de {{ pages.last }}</span>
-  {% if pages.next %}<a class="link-button" href="{{ pages.next }}">Siguiente →</a>{% endif %}
+<nav class="pager" aria-label="Pagination">
+  {% if pages.previous %}<a class="link-button" href="{{ pages.previous }}">← Previous</a>{% endif %}
+  <span>Page {{ pages.page }} of {{ pages.last }}</span>
+  {% if pages.next %}<a class="link-button" href="{{ pages.next }}">Next →</a>{% endif %}
 </nav>
 {% endif %}
 {% elif not error %}
-<p class="empty">No hay entradas con estos filtros.</p>
+<p class="empty">No entries match these filters.</p>
 {% endif %}
 {% endblock %}

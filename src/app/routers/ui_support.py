@@ -1,6 +1,6 @@
 """View helpers shared by the server-rendered pages.
 
-The templates, the form parser, the Spanish labels, and the segment
+The templates, the form parser, the English labels, and the segment
 normalization live here so the router only declares routes. Nothing in this
 module talks to Miniflux, a model, or the speech engine: it receives the stored
 rows and the values the user typed.
@@ -27,7 +27,7 @@ from app.services.audio import AudioService
 from app.services.reporting import ReportService
 
 ASSET_DIR = Path(__file__).resolve().parent.parent
-STATUS_LABELS = {"draft": "Borrador", "ready": "Listo", "no_news": "Sin novedades", "failed": "Fallido"}
+STATUS_LABELS = {"draft": "Draft", "ready": "Ready", "no_news": "No news", "failed": "Failed"}
 FORM_FIELDS = ("period_start", "period_end", "max_entries", "tags", "search", "since_last")
 HISTORY_LIMIT = 50
 BATCH_MAX_LIMIT = 20
@@ -42,7 +42,7 @@ class FormError(Exception):
 
 
 def render(request: Request, name: str, context: dict[str, Any], status_code: int = 200) -> Response:
-    """Render one template with the Spanish status labels every page may use."""
+    """Render one template with the English status labels every page may use."""
     return templates.TemplateResponse(
         request,
         name,
@@ -52,8 +52,8 @@ def render(request: Request, name: str, context: dict[str, Any], status_code: in
 
 
 def not_found(request: Request, message: str) -> Response:
-    """Render the Spanish 404 page."""
-    return render(request, "error.html", {"title": "Informe no encontrado", "message": message}, status_code=404)
+    """Render the 404 page."""
+    return render(request, "error.html", {"title": "Not found", "message": message}, status_code=404)
 
 
 def history(session: Session) -> list[ReportSummary]:
@@ -104,11 +104,11 @@ def checked(form: FormData, name: str) -> bool:
 
 
 def parse_request(form: FormData) -> ReportCreateRequest:
-    """Translate the Spanish form into the request the report service consumes."""
+    """Translate the form into the request the report service consumes."""
     start = instant(field(form, "period_start"))
     end = instant(field(form, "period_end"))
     if (start is None) != (end is None):
-        raise FormError("Indica las dos fechas del periodo o ninguna.")
+        raise FormError("Enter both period dates or neither.")
     tags = [tag.strip() for tag in field(form, "tags").split(",") if tag.strip()] or None
     try:
         return ReportCreateRequest(
@@ -120,7 +120,7 @@ def parse_request(form: FormData) -> ReportCreateRequest:
             max_entries=max_entries(field(form, "max_entries")),
         )
     except ValidationError as exc:
-        raise FormError("La fecha de inicio no puede ser posterior a la de fin.") from exc
+        raise FormError("The start date cannot be after the end date.") from exc
 
 
 def instant(value: str) -> datetime | None:
@@ -130,7 +130,7 @@ def instant(value: str) -> datetime | None:
     try:
         parsed = datetime.fromisoformat(value)
     except ValueError as exc:
-        raise FormError("Revisa el formato de las fechas del periodo.") from exc
+        raise FormError("Check the format of the period dates.") from exc
     return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
 
 
@@ -141,9 +141,9 @@ def max_entries(value: str) -> int | None:
     try:
         limit = int(value)
     except ValueError as exc:
-        raise FormError("El máximo de entradas debe ser un número entero.") from exc
+        raise FormError("The maximum number of entries must be a whole number.") from exc
     if limit < 1:
-        raise FormError("El máximo de entradas debe ser al menos 1.")
+        raise FormError("The maximum number of entries must be at least 1.")
     return limit
 
 
@@ -152,9 +152,9 @@ def batch_limit(value: str) -> int:
     try:
         limit = int(value)
     except ValueError as exc:
-        raise FormError(f"Indica cuántas novedades clasificar, entre 1 y {BATCH_MAX_LIMIT}.") from exc
+        raise FormError(f"Enter how many new entries to classify, between 1 and {BATCH_MAX_LIMIT}.") from exc
     if not 1 <= limit <= BATCH_MAX_LIMIT:
-        raise FormError(f"La cantidad de novedades debe estar entre 1 y {BATCH_MAX_LIMIT}.")
+        raise FormError(f"The number of new entries must be between 1 and {BATCH_MAX_LIMIT}.")
     return limit
 
 
@@ -206,7 +206,7 @@ def format_instant(value: datetime | str | None, timezone: str | None = None) ->
     The reader serves ISO-8601 text; a value that does not parse is shown as it came.
     """
     if value is None or value == "":
-        return "Sin datos"
+        return "No data"
     if isinstance(value, str):
         try:
             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -215,7 +215,7 @@ def format_instant(value: datetime | str | None, timezone: str | None = None) ->
         value = parsed
     moment = value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
     local = moment.astimezone(display_zone(timezone))
-    return local.strftime("%d/%m/%Y %H:%M") + f" {local.tzname() or FALLBACK_TIMEZONE}"
+    return local.strftime("%Y-%m-%d %H:%M") + f" {local.tzname() or FALLBACK_TIMEZONE}"
 
 
 def format_seconds(value: float) -> str:

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Carpetas · naf{% endblock %}
+{% block title %}Folders · naf{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <h1>Carpetas de {{ feed.title or "la fuente" }}</h1>
-  <p>Las carpetas son datos de NAF: el lector solo guarda una categoría por fuente. Sepáralas con comas; se reemplazan todas las de esta fuente.</p>
+  <h1>Folders of {{ feed.title or "the source" }}</h1>
+  <p>Folders are NAF data: the reader only stores one category per source. Separate them with commas; they replace all the folders of this source.</p>
 </div>
 
 {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
@@ -11,12 +11,12 @@
 {% if feed %}
 <form method="post" action="/ui/feeds/{{ feed.feed_id }}/folders" class="form card">
   <div class="field">
-    <label for="folders">Carpetas</label>
+    <label for="folders">Folders</label>
     <input type="text" id="folders" name="folders" value="{{ folders|join(', ') }}" maxlength="600">
-    <p class="hint">Ejemplo: Inteligencia artificial, Hardware. Vacío para quitarlas todas.</p>
+    <p class="hint">Example: Artificial intelligence, Hardware. Leave empty to remove them all.</p>
   </div>
-  <button type="submit" class="button">Guardar carpetas</button>
-  <a class="link-button" href="/sources">Volver a fuentes</a>
+  <button type="submit" class="button">Save folders</button>
+  <a class="link-button" href="/sources">Back to sources</a>
 </form>
 {% endif %}
 {% endblock %}

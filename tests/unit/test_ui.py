@@ -233,7 +233,7 @@ def test_a_tts_error_keeps_the_text_and_offers_a_retry(session: Session, wire: C
 
 
 def test_an_unknown_report_renders_the_404_page(session: Session, wire: Callable[..., None]) -> None:
-    """Reading or voicing a missing edition answers with the Spanish 404 page."""
+    """Reading or voicing a missing edition answers with the English 404 page."""
     wire(FakeReader(), FakeGenerator())
 
     response = client.get("/reports/999")

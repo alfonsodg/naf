@@ -76,7 +76,7 @@ def test_opening_does_not_mark_read_when_disabled(
 
 
 def test_an_unknown_entry_answers_404(session: Session, reader: ReadingReader) -> None:  # noqa: F811
-    """A missing entry renders the Spanish not-found page."""
+    """A missing entry renders the English not-found page."""
     assert client.get("/read/99").status_code == 404
 
 

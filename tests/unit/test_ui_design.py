@@ -138,8 +138,8 @@ def test_the_layout_links_every_stylesheet_and_no_remote_asset() -> None:
         (None, "other", "No type"),
     ],
 )
-def test_a_publication_type_maps_to_a_kind_and_a_spanish_label(pub_type: str | None, kind: str, label: str) -> None:
-    """Known types get a color family and a Spanish label; unknown ones keep their text."""
+def test_a_publication_type_maps_to_a_kind_and_an_english_label(pub_type: str | None, kind: str, label: str) -> None:
+    """Known types get a color family and a English label; unknown ones keep their text."""
     assert story_kind(pub_type) == (kind, label)
 
 
@@ -188,7 +188,7 @@ def test_the_former_single_stylesheet_is_gone() -> None:
     assert client.get("/static/app.css").status_code == 404
 
 
-def test_every_page_declares_english() -> None:
+def test_every_page_declares_english(session: Session) -> None:
     """The product is English only, so the shell declares it for screen readers (#72)."""
     assert '<html lang="en">' in client.get("/").text
     assert 'lang="es"' not in (TEMPLATES / "base.html").read_text(encoding="utf-8")

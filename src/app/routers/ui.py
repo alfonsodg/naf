@@ -2,8 +2,7 @@
 
 The pages are served by the same process as the versioned API and never talk to
 Miniflux directly from the browser: the reader, the generator, and the speech
-engine are reached through the same ports the API uses. User-facing text is
-Spanish; the code stays English.
+engine are reached through the same ports the API uses. User-facing text and code are English.
 """
 
 from importlib import import_module
@@ -50,22 +49,22 @@ router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
 FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
 
-NOTICES = {"audio": "El audio del informe está disponible."}
+NOTICES = {"audio": "The report audio is ready."}
 ERRORS = {
-    "tts-config": "La síntesis de voz no está configurada en este despliegue.",
-    "not-ready": "Solo un informe listo puede convertirse en audio.",
+    "tts-config": "Speech synthesis is not configured in this deployment.",
+    "not-ready": "Only a ready report can be turned into audio.",
 }
-READER_ERROR = "No se pudo consultar el lector de fuentes. Comprueba que Miniflux esté disponible."
+READER_ERROR = "Could not reach the feed reader. Check that Miniflux is available."
 CLASSIFICATION_ERROR = (
-    "No se pudo completar la clasificación de novedades: el proveedor del modelo no respondió. "
-    "Las entradas ya clasificadas se conservaron y puedes volver a intentarlo."
+    "Could not complete the classification of new entries: the model provider did not answer. "
+    "Entries already classified were kept and you can try again."
 )
 SOURCE_ERRORS = {
     "classify": CLASSIFICATION_ERROR,
-    "classify-config": "La clasificación no está configurada: falta un modelo de lenguaje en este despliegue.",
-    "classify-limit": "Indica cuántas novedades clasificar, entre 1 y 20.",
-    "classify-reader": "No se pudo leer el lote de novedades del lector de fuentes. "
-    "Comprueba que Miniflux esté disponible y vuelve a intentarlo.",
+    "classify-config": "Classification is not configured: this deployment has no language model.",
+    "classify-limit": "Enter how many new entries to classify, between 1 and 20.",
+    "classify-reader": "Could not read the batch of new entries from the feed reader. "
+    "Check that Miniflux is available and try again.",
     **SOURCE_ACTION_ERRORS,
 }
 
@@ -129,7 +128,7 @@ async def create_report(
     except FormError as exc:
         return render(request, "index.html", index_context(session, state, error=str(exc)), status_code=400)
     if not app_settings.llm_model:
-        message = "El generador de informes no está configurado; la historia sigue disponible."
+        message = "The report generator is not configured; the history is still available."
         return render(request, "index.html", index_context(session, state, error=message), status_code=503)
     task = TaskStore(session).create("report")
     deps = TaskDeps(session_factory=factory, settings=app_settings, reader=_reader, generator=_generator)
@@ -142,7 +141,7 @@ async def read_report(report_id: int, request: Request, session: SessionDep) -> 
     """Render one edition with its stories, citations, audio, and transcript."""
     row = ReportService.get_report(session, report_id)
     if row is None:
-        return not_found(request, "No existe ningún informe con ese identificador.")
+        return not_found(request, "No report exists with that identifier.")
     detail = ReportDetail.model_validate(row)
     detail.stories.sort(key=lambda story: story.order_index)
     detail.audio.sort(key=lambda asset: asset.asset_id)
@@ -169,7 +168,7 @@ async def generate_audio(
     """Start the spoken edition as a background task; a running one is joined, not repeated."""
     row = ReportService.get_report(session, report_id)
     if row is None:
-        return not_found(request, "No existe ningún informe con ese identificador.")
+        return not_found(request, "No report exists with that identifier.")
     if not app_settings.tts_model_path or not app_settings.tts_voices_path:
         return _redirect(report_id, "error=tts-config")
     if row.status != "ready":
@@ -192,7 +191,7 @@ async def edit_folders(feed_id: int, request: Request, session: SessionDep) -> R
         return render(request, "folders.html", {"feed": None, "folders": [], "error": READER_ERROR}, status_code=502)
     feed = next((row for row in feeds if int(row.get("id", 0)) == feed_id), None)
     if feed is None:
-        return not_found(request, "No existe ninguna fuente con ese identificador.")
+        return not_found(request, "No source exists with that identifier.")
     current = FeedFolderStore(session).folders_of(str(feed.get("feed_url") or ""))
     return render(
         request,
@@ -213,7 +212,7 @@ async def save_folders(feed_id: int, request: Request, session: SessionDep) -> R
         return _sources_redirect("error=folders-reader")
     feed = next((row for row in feeds if int(row.get("id", 0)) == feed_id), None)
     if feed is None or not feed.get("feed_url"):
-        return not_found(request, "No existe ninguna fuente con ese identificador.")
+        return not_found(request, "No source exists with that identifier.")
     FeedFolderStore(session).record(str(feed["feed_url"]), folders)
     return _sources_redirect("notice=folders")
 
@@ -222,7 +221,7 @@ async def save_folders(feed_id: int, request: Request, session: SessionDep) -> R
 async def classifications(request: Request, session: SessionDep) -> Response:
     """List the stored suggestions with a form to correct each one."""
     rows = ClassificationService.recent(session)
-    notice = "Corrección guardada." if request.query_params.get("notice") == "saved" else None
+    notice = "Correction saved." if request.query_params.get("notice") == "saved" else None
     return render(request, "classifications.html", {"rows": rows, "notice": notice, "error": None})
 
 
@@ -238,7 +237,7 @@ async def save_classification(entry_id: int, request: Request, session: SessionD
     )
     outcome = ClassificationService(session, _reader(), _classifier()).correct(entry_id, payload)
     if outcome is None:
-        return not_found(request, "No hay ninguna clasificación guardada para esa entrada.")
+        return not_found(request, "No classification is saved for that entry.")
     return RedirectResponse("/classifications?notice=saved", status_code=303)
 
 
@@ -288,18 +287,18 @@ def _source_message(request: Request) -> tuple[str | None, str | None]:
     code_notice = request.query_params.get("notice", "")
     notice: str | None = SOURCE_NOTICES.get(code_notice)
     if code_notice == "folders":
-        notice = "Carpetas guardadas."
+        notice = "Folders saved."
     if code_notice == "added":
-        notice = f"Se añadieron {classified_count(request.query_params.get('count'))} fuentes."
+        notice = f"Added {classified_count(request.query_params.get('count'))} sources."
     if request.query_params.get("notice") == "classified":
         count = classified_count(request.query_params.get("classified"))
-        notice = f"Se clasificaron {count} novedades." if count > 0 else "No había novedades pendientes de clasificar."
+        notice = f"Classified {count} new entries." if count > 0 else "There were no new entries left to classify."
     code = request.query_params.get("error", "")
     error = SOURCE_ERRORS.get(code)
     if code == "classify":
         count = classified_count(request.query_params.get("classified"))
         if count > 0:
-            error = f"Se clasificaron {count} novedades antes del fallo. {CLASSIFICATION_ERROR}"
+            error = f"Classified {count} new entries before the failure. {CLASSIFICATION_ERROR}"
     return notice, error
 
 
