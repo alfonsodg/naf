@@ -128,18 +128,18 @@ def test_the_layout_links_every_stylesheet_and_no_remote_asset() -> None:
 @pytest.mark.parametrize(
     ("pub_type", "kind", "label"),
     [
-        ("release", "release", "Lanzamiento"),
-        ("announcement", "release", "Anuncio"),
-        ("news", "news", "Noticia"),
-        ("research", "research", "Investigación"),
-        ("Opinion", "analysis", "Opinión"),
-        ("analysis", "analysis", "Análisis"),
+        ("release", "release", "Release"),
+        ("announcement", "release", "Announcement"),
+        ("news", "news", "News"),
+        ("research", "research", "Research"),
+        ("Opinion", "analysis", "Opinion"),
+        ("analysis", "analysis", "Analysis"),
         ("podcast", "other", "podcast"),
-        (None, "other", "Sin tipo"),
+        (None, "other", "No type"),
     ],
 )
-def test_a_publication_type_maps_to_a_kind_and_a_spanish_label(pub_type: str | None, kind: str, label: str) -> None:
-    """Known types get a color family and a Spanish label; unknown ones keep their text."""
+def test_a_publication_type_maps_to_a_kind_and_an_english_label(pub_type: str | None, kind: str, label: str) -> None:
+    """Known types get a color family and a English label; unknown ones keep their text."""
     assert story_kind(pub_type) == (kind, label)
 
 
@@ -159,8 +159,8 @@ def test_the_home_page_shows_the_counters(session: Session) -> None:
     body = client.get("/").text
 
     assert 'class="stats"' in body
-    assert re.search(r'stat__value">1<.*?stat__label">Informes', body, re.S)
-    assert re.search(r'stat__value">1<.*?stat__label">Con audio', body, re.S)
+    assert re.search(r'stat__value">1<.*?stat__label">Reports', body, re.S)
+    assert re.search(r'stat__value">1<.*?stat__label">With audio', body, re.S)
 
 
 def test_a_story_carries_its_kind_color_and_label(session: Session) -> None:
@@ -170,7 +170,7 @@ def test_a_story_carries_its_kind_color_and_label(session: Session) -> None:
     body = client.get(f"/reports/{report.id}").text
 
     assert 'class="story story--news"' in body
-    assert 'chip chip--news">Noticia<' in body
+    assert 'chip chip--news">News<' in body
 
 
 def test_a_status_badge_pairs_a_symbol_with_its_label(session: Session) -> None:
@@ -179,10 +179,16 @@ def test_a_status_badge_pairs_a_symbol_with_its_label(session: Session) -> None:
 
     body = client.get("/").text
 
-    assert re.search(r'badge badge--ready"><span aria-hidden="true">✓</span>\s*Listo', body)
+    assert re.search(r'badge badge--ready"><span aria-hidden="true">✓</span>\s*Ready', body)
 
 
 def test_the_former_single_stylesheet_is_gone() -> None:
     """The split replaced app.css, so no page can load a stale copy."""
     assert not (STATIC / "app.css").exists()
     assert client.get("/static/app.css").status_code == 404
+
+
+def test_every_page_declares_english(session: Session) -> None:
+    """The product is English only, so the shell declares it for screen readers (#72)."""
+    assert '<html lang="en">' in client.get("/").text
+    assert 'lang="es"' not in (TEMPLATES / "base.html").read_text(encoding="utf-8")

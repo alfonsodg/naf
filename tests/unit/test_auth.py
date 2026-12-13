@@ -73,7 +73,7 @@ def test_without_a_user_every_page_leads_to_setup(session: Session) -> None:
 
     assert client.get("/read").headers["location"] == "/login?next=%2Fread"
     assert client.get("/login").headers["location"] == "/setup"
-    assert "Código de instalación" in client.get("/setup").text
+    assert "Setup code" in client.get("/setup").text
 
 
 def test_setup_needs_the_one_time_code_and_then_closes(session: Session) -> None:
@@ -84,7 +84,7 @@ def test_setup_needs_the_one_time_code_and_then_closes(session: Session) -> None
     refused = client.post("/setup", data={**form, "code": "wrong"}, headers=ORIGIN)
     created = client.post("/setup", data={**form, "code": setup_code()}, headers=ORIGIN)
 
-    assert refused.status_code == 400 and "código" in refused.text.lower()
+    assert refused.status_code == 400 and "code" in refused.text.lower()
     assert created.status_code == 303 and created.headers["location"] == "/"
     assert UserStore(session).count() == 1
     assert client.get("/").status_code == 200
@@ -132,7 +132,7 @@ def test_login_never_redirects_off_site(session: Session) -> None:
 
 
 def test_wrong_credentials_are_explained_and_throttled(session: Session) -> None:
-    """A failure says so in Spanish; after the limit even the right password waits."""
+    """A failure says so in English; after the limit even the right password waits."""
     _owner(session)
     client = _client()
 
@@ -140,8 +140,8 @@ def test_wrong_credentials_are_explained_and_throttled(session: Session) -> None
     blocked = _login(client)
 
     assert all(response.status_code == 401 for response in failures)
-    assert "Usuario o clave incorrectos" in failures[0].text
-    assert blocked.status_code == 429 and "Demasiados intentos" in blocked.text
+    assert "Incorrect username or password" in failures[0].text
+    assert blocked.status_code == 429 and "Too many failed attempts" in blocked.text
 
 
 def test_logout_ends_the_session(session: Session) -> None:
@@ -166,7 +166,7 @@ def test_the_account_view_changes_the_password(session: Session) -> None:
     changed = client.post("/account", data={"current": PASSWORD, "password": new, "confirm": new}, headers=ORIGIN)
     client.post("/logout", headers=ORIGIN)
 
-    assert wrong.status_code == 400 and changed.status_code == 200 and "actualizada" in changed.text
+    assert wrong.status_code == 400 and changed.status_code == 200 and "updated" in changed.text
     assert _login(_client(), password=PASSWORD).status_code == 401
     assert _login(_client(), password=new).status_code == 303
 

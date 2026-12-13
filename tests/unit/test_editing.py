@@ -107,7 +107,7 @@ def test_the_classifications_page_lists_and_corrects(session: Session, wire: _Re
 
     page = client.get("/classifications")
     assert page.status_code == 200
-    assert "Automática" in page.text
+    assert "Automatic" in page.text
 
     saved = client.post(
         "/ui/classifications/7", data={"category": "Ciencia", "tags": "espacio, luna"}, follow_redirects=False

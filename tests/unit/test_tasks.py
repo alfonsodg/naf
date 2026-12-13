@@ -140,7 +140,7 @@ def test_a_running_task_page_refreshes_itself(session: Session, wire: Callable[.
 
     assert page.status_code == 200
     assert '<meta http-equiv="refresh" content="4">' in page.text
-    assert "Generando el audio" in page.text
+    assert "Generating the audio" in page.text
 
 
 def test_a_failed_audio_keeps_the_text_and_offers_a_retry(session: Session, wire: Callable[..., Any]) -> None:
@@ -212,6 +212,6 @@ def test_the_report_page_points_to_the_running_audio(session: Session, wire: Cal
 
     page = client.get(f"/reports/{digest.id}").text
 
-    assert "Generando el audio de este informe" in page
+    assert "Generating the audio of this report" in page
     assert f'href="/tasks/{running.id}"' in page
     assert "Generar audio" not in page

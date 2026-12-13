@@ -29,8 +29,8 @@ from app.services.auth import (
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
 THROTTLE = LoginThrottle(app_settings.login_max_failures, app_settings.login_window_seconds)
-BAD_LOGIN = "Usuario o clave incorrectos."
-TOO_MANY = "Demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo."
+BAD_LOGIN = "Incorrect username or password."
+TOO_MANY = "Too many failed attempts. Wait a few minutes and try again."
 
 
 def safe_next(value: str | None) -> str:
@@ -115,7 +115,7 @@ async def setup(request: Request, session: SessionDep) -> Response:
     form = await request.form()
     username = field(form, "username").strip()
     problem = (
-        (None if check_setup_code(field(form, "code")) else "El código de instalación no es correcto.")
+        (None if check_setup_code(field(form, "code")) else "The setup code is not correct.")
         or username_problem(username)
         or password_problem(field(form, "password"), field(form, "confirm"))
     )
@@ -140,11 +140,11 @@ async def change_password(request: Request, session: SessionDep) -> Response:
     username = str(getattr(request.state, "user", ""))
     user = store.authenticate(username, field(form, "current"))
     problem = (
-        "La clave actual no es correcta."
+        "The current password is not correct."
         if user is None
         else password_problem(field(form, "password"), field(form, "confirm"))
     )
     if problem or user is None:
         return render(request, "account.html", {"error": problem, "notice": None}, status_code=400)
     store.set_password(user, field(form, "password"))
-    return render(request, "account.html", {"error": None, "notice": "Clave actualizada."})
+    return render(request, "account.html", {"error": None, "notice": "Password updated."})

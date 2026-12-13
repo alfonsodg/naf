@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}naf{% endblock %}</title>
-  <meta name="description" content="Informes de noticias con fuentes y audio en español.">
+  <meta name="description" content="News reports with sources and audio.">
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/base.css">
   <link rel="stylesheet" href="/static/layout.css">
@@ -15,7 +15,7 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="brand" href="/">
@@ -24,20 +24,20 @@
             <path d="M4 18V10M9 18V6M14 18v-5M19 18V8"/>
           </svg>
         </span>
-        <span>naf <span class="brand__tagline">· noticias con fuentes y audio</span></span>
+        <span>naf <span class="brand__tagline">· news with sources and audio</span></span>
       </a>
       {% if request.state.user or not auth_required %}
-      <nav class="site-nav" aria-label="Navegación principal">
+      <nav class="site-nav" aria-label="Main navigation">
         <ul>
-          <li><a href="/read"{% if request.url.path.startswith("/read") %} aria-current="page"{% endif %}>Lectura</a></li>
-          <li><a href="/"{% if request.url.path == "/" or request.url.path.startswith("/reports") %} aria-current="page"{% endif %}>Informes</a></li>
-          <li><a href="/sources"{% if request.url.path.startswith("/sources") %} aria-current="page"{% endif %}>Fuentes</a></li>
-          <li><a href="/classifications"{% if request.url.path == "/classifications" %} aria-current="page"{% endif %}>Clasificación</a></li>
+          <li><a href="/read"{% if request.url.path.startswith("/read") %} aria-current="page"{% endif %}>Reading</a></li>
+          <li><a href="/"{% if request.url.path == "/" or request.url.path.startswith("/reports") %} aria-current="page"{% endif %}>Reports</a></li>
+          <li><a href="/sources"{% if request.url.path.startswith("/sources") %} aria-current="page"{% endif %}>Sources</a></li>
+          <li><a href="/classifications"{% if request.url.path == "/classifications" %} aria-current="page"{% endif %}>Classification</a></li>
           {% if request.state.user %}
-          <li><a href="/account"{% if request.url.path == "/account" %} aria-current="page"{% endif %}>Cuenta</a></li>
+          <li><a href="/account"{% if request.url.path == "/account" %} aria-current="page"{% endif %}>Account</a></li>
           <li>
             <form method="post" action="/logout" class="nav-form">
-              <button type="submit" class="nav-button">Salir</button>
+              <button type="submit" class="nav-button">Sign out</button>
             </form>
           </li>
           {% endif %}
@@ -46,11 +46,11 @@
       {% endif %}
     </div>
   </header>
-  <main id="contenido" class="page" tabindex="-1">
+  <main id="content" class="page" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <p>NAF · Informes con fuentes y audio en español.</p>
+    <p>NAF · Reports with sources and audio.</p>
   </footer>
   {% block scripts %}{% endblock %}
 </body>
