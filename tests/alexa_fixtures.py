@@ -113,7 +113,7 @@ def envelope(
         "version": "1.0",
         "session": {"new": True, "application": {"applicationId": skill_id}, "user": {"userId": user_id}},
         "context": {"System": system},
-        "request": {"requestId": "req-1", "timestamp": timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"), "locale": "es-US"},
+        "request": {"requestId": "req-1", "timestamp": timestamp.strftime("%Y-%m-%dT%H:%M:%SZ"), "locale": "en-US"},
     }
     body["request"].update(request)
     if audio is not None:
