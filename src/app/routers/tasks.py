@@ -15,7 +15,7 @@ from app.services.tasks import TaskStore, task_view
 router = APIRouter()
 api_router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
-WAITING = {"report": "Generando el informe", "audio": "Generando el audio"}
+WAITING = {"report": "Generating the report", "audio": "Generating the audio"}
 
 
 @router.get("/tasks/{task_id}", response_model=None)
@@ -28,7 +28,7 @@ async def task_page(task_id: int, request: Request, session: SessionDep) -> Resp
     task = TaskStore(session).get(task_id)
     if task is None:
         return render(
-            request, "error.html", {"title": "Tarea no encontrada", "message": "No existe esa tarea."}, status_code=404
+            request, "error.html", {"title": "Task not found", "message": "That task does not exist."}, status_code=404
         )
     if task.status == "done" and task.report_id is not None:
         notice = "?notice=audio" if task.kind == "audio" else ""
@@ -36,7 +36,7 @@ async def task_page(task_id: int, request: Request, session: SessionDep) -> Resp
     back = f"/reports/{task.report_id}" if task.kind == "audio" and task.report_id else "/"
     context: dict[str, Any] = {
         "task": task,
-        "waiting": WAITING.get(str(task.kind), "Procesando"),
+        "waiting": WAITING.get(str(task.kind), "Processing"),
         "refresh": app_settings.task_refresh_seconds,
         "back": back,
     }

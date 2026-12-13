@@ -50,7 +50,7 @@ review date:
 - Python `>=3.12`, run with the version pinned in the image (`python:3.14-slim`).
 - `uv` is the only package manager. Never `pip install` into the environment.
 - Code, comments, docstrings, commit messages, branches, and issue text are
-  English. Product output (reports and audio) is Spanish.
+  English. Product output (UI, reports, audio, and Alexa) is English only, with no i18n catalog.
 
 ## Package manager and dependencies
 

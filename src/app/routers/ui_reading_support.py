@@ -8,23 +8,23 @@ from starlette.datastructures import QueryParams
 
 from app.services.reading import EntryQuery, safe_content
 
-READER_ERROR = "No se pudo consultar el lector de fuentes. Comprueba que el motor de lectura esté disponible."
-READING_NOTICES = {"all-read": "Las entradas quedaron marcadas como leídas."}
+READER_ERROR = "The feed reader could not be queried. Check that the reading engine is available."
+READING_NOTICES = {"all-read": "The entries were marked as read."}
 SOURCE_NOTICES = {
-    "refreshed": "Se pidió al motor de lectura que consulte la fuente ahora.",
-    "paused": "Fuente en pausa. Sus entradas se conservan.",
-    "resumed": "Fuente reanudada.",
-    "deleted": "Fuente eliminada junto con sus entradas.",
+    "refreshed": "The reading engine was asked to check the source now.",
+    "paused": "Source paused. Its entries are kept.",
+    "resumed": "Source resumed.",
+    "deleted": "Source deleted together with its entries.",
 }
 SOURCE_ACTION_ERRORS = {
     "reader": READER_ERROR,
-    "missing": "No existe ninguna fuente con ese identificador.",
-    "add-empty": "Escribe la dirección del feed que quieres añadir.",
-    "add-rejected": "Ninguna fuente respondió con entradas válidas, así que no se añadió nada.",
-    "intake-empty": "No se encontró ninguna dirección de feed para importar.",
-    "intake-invalid": "El archivo no es un OPML válido.",
-    "intake-large": "El archivo supera el tamaño permitido para una importación.",
-    "delete-confirm": "Confirma la eliminación desde su página antes de borrar una fuente.",
+    "missing": "No source exists with that identifier.",
+    "add-empty": "Enter the address of the feed you want to add.",
+    "add-rejected": "No source answered with valid entries, so nothing was added.",
+    "intake-empty": "No feed address was found to import.",
+    "intake-invalid": "The file is not a valid OPML.",
+    "intake-large": "The file exceeds the size allowed for an import.",
+    "delete-confirm": "Confirm the deletion from its page before deleting a source.",
 }
 STATUS_FILTERS = {"unread": False, "read": True, "all": None}
 LOCAL_PREFIXES = ("/read", "/sources", "/reports")

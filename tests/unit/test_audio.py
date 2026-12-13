@@ -50,7 +50,7 @@ def test_a_ready_report_is_synthesized_and_stored(
     assert asset["duration_seconds"] > 0
     assert asset["size_bytes"] == len(audio_wiring.storage.files[asset["filename"]])
     assert asset["provider"] == PROVIDER
-    assert asset["voice"] == "ef_dora"
+    assert asset["voice"] == "af_heart"
     assert asset["created_at"] is not None
     assert audio_wiring.storage.calls == 1
     metadata = audio_wiring.storage.metadata[0]
@@ -62,7 +62,7 @@ def test_a_ready_report_is_synthesized_and_stored(
     assert audio_wiring.tts.texts
     assert len(audio_wiring.tts.calls) == len(audio_wiring.tts.texts)
     assert all(len(text) <= MAX_SEGMENT_CHARS for text in audio_wiring.tts.texts)
-    assert audio_wiring.tts.configs[0].language == "es-ES"
+    assert audio_wiring.tts.configs[0].language == "en-US"
     audio_session.refresh(digest)
     assert digest.has_audio is True
     rows = audio_session.execute(select(AudioAsset).where(AudioAsset.digest_id == digest.id)).scalars().all()
@@ -151,7 +151,7 @@ def test_the_detail_lists_the_stored_asset(
     assert [row["asset_id"] for row in after["audio"]] == [asset["asset_id"]]
     assert after["audio"][0]["filename"] == asset["filename"]
     assert after["audio"][0]["duration_seconds"] == asset["duration_seconds"]
-    assert after["audio"][0]["voice"] == "ef_dora"
+    assert after["audio"][0]["voice"] == "af_heart"
 
 
 def test_the_stored_file_is_a_valid_wav(

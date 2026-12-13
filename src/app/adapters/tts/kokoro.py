@@ -17,13 +17,13 @@ from app.core.exceptions import TTSError
 from app.core.ports.tts import TTSProvider
 from app.schemas.audio import AudioSegment, TTSConfig
 
-DEFAULT_VOICE = "ef_dora"
-DEFAULT_LANGUAGE = "es"
+DEFAULT_VOICE = "af_heart"
+DEFAULT_LANGUAGE = "en-us"
 DEFAULT_SAMPLE_RATE = 24_000
 
 
 class KokoroTTS(TTSProvider):
-    """Synthesize Spanish speech segments with the Kokoro ONNX engine."""
+    """Synthesize English speech segments with the Kokoro ONNX engine."""
 
     def __init__(self, settings: Settings, engine: Any = None) -> None:
         """Bind the adapter to one configuration without loading the engine.
@@ -113,8 +113,8 @@ class KokoroTTS(TTSProvider):
 
 
 def _language(tag: str) -> str:
-    """Map a BCP-47 tag to the language prefix the engine expects."""
-    return tag.split("-", 1)[0].strip().lower() or DEFAULT_LANGUAGE
+    """Map a BCP-47 tag to the lowercase phonemizer tag, e.g. ``en-US`` to ``en-us``."""
+    return tag.strip().replace("_", "-").lower() or DEFAULT_LANGUAGE
 
 
 def _pcm16(samples: Any) -> bytes:

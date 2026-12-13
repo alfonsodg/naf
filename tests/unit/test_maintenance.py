@@ -68,7 +68,7 @@ def storage(monkeypatch: pytest.MonkeyPatch) -> FakeStorage:
 
 def _edition(session: Session, created: datetime, *, audio: bool = False) -> Digest:
     """Store one edition, optionally with an audio asset."""
-    digest = Digest(title="Informe", summary="", filters={}, created_at=created, status="ready")
+    digest = Digest(title="Report", summary="", filters={}, created_at=created, status="ready")
     session.add(digest)
     session.commit()
     if audio:

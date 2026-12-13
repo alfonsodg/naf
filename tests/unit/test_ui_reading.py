@@ -18,8 +18,8 @@ def reader(monkeypatch: pytest.MonkeyPatch) -> ReadingReader:
     """Serve the reading pages from the in-memory reader."""
     double = ReadingReader(
         [
-            raw_entry(1, title="Primera novedad"),
-            raw_entry(2, title="Ya leída", status="read", starred=True),
+            raw_entry(1, title="First news item"),
+            raw_entry(2, title="Already read", status="read", starred=True),
             raw_entry(
                 3,
                 title="Con adjunto",
@@ -38,7 +38,7 @@ def test_the_list_shows_unread_entries_by_default(session: Session, reader: Read
     body = client.get("/read").text
 
     assert reader.calls[0][1]["read"] is False
-    assert "Primera novedad" in body and "Ya leída" not in body
+    assert "First news item" in body and "Already read" not in body
     assert 'href="/read/1"' in body
 
 
@@ -76,7 +76,7 @@ def test_opening_does_not_mark_read_when_disabled(
 
 
 def test_an_unknown_entry_answers_404(session: Session, reader: ReadingReader) -> None:  # noqa: F811
-    """A missing entry renders the Spanish not-found page."""
+    """A missing entry renders the English not-found page."""
     assert client.get("/read/99").status_code == 404
 
 
@@ -112,17 +112,17 @@ def test_a_reader_failure_renders_a_502(session: Session, reader: ReadingReader)
     response = client.get("/read")
 
     assert response.status_code == 502
-    assert "lector" in response.text.lower()
+    assert "reader" in response.text.lower()
 
 
 def test_reader_dates_render_from_iso_text() -> None:
     """The reader's ISO text is shown in the display zone; garbage is shown as is."""
     from app.routers.ui_support import format_instant
 
-    assert format_instant("2026-11-23T09:00:00Z", "UTC") == "23/11/2026 09:00 UTC"
-    assert format_instant("2026-11-23T09:00:00-05:00", "UTC") == "23/11/2026 14:00 UTC"
+    assert format_instant("2026-11-23T09:00:00Z", "UTC") == "2026-11-23 09:00 UTC"
+    assert format_instant("2026-11-23T09:00:00-05:00", "UTC") == "2026-11-23 14:00 UTC"
     assert format_instant("ayer", "UTC") == "ayer"
-    assert format_instant("", "UTC") == "Sin datos"
+    assert format_instant("", "UTC") == "No data"
 
 
 def test_marking_unread_from_the_entry_returns_to_the_list(session: Session, reader: ReadingReader) -> None:  # noqa: F811

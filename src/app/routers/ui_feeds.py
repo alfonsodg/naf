@@ -105,7 +105,7 @@ async def confirm_delete(feed_id: int, request: Request) -> Response:
         return render(request, "feed_delete.html", {"feed": None, "error": READER_ERROR}, status_code=502)
     feed = next((row for row in feeds if int(row.get("id", 0)) == feed_id), None)
     if feed is None:
-        return not_found(request, "No existe ninguna fuente con ese identificador.")
+        return not_found(request, "No source exists with that identifier.")
     return render(request, "feed_delete.html", {"feed": normalize_feed(feed), "error": None})
 
 

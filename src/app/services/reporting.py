@@ -25,10 +25,10 @@ from app.services.relations import persist_report_relations
 from app.services.report_selection import published_at, select_entries, utc
 
 PROMPT_VERSION = "1.1"
-NO_NEWS_TITLE = "Sin novedades"
-NO_NEWS_SUMMARY = "No hay entradas nuevas en el periodo solicitado. No se reutiliza contenido de informes anteriores."
-FAILED_TITLE = "Informe no generado"
-FAILED_SUMMARY = "No se pudo generar el informe solicitado. La edición conserva el error para revisarlo."
+NO_NEWS_TITLE = "No news"
+NO_NEWS_SUMMARY = "There are no new entries in the requested period. Content from earlier reports is not reused."
+FAILED_TITLE = "Report not generated"
+FAILED_SUMMARY = "The requested report could not be generated. The edition keeps the error so it can be reviewed."
 
 
 class Period(NamedTuple):
@@ -121,7 +121,7 @@ class ReportService:
         return row if isinstance(row, str) and row else None
 
     def _store_no_news(self, period: Period, filters: dict[str, Any]) -> Digest:
-        """Persist the explicit Spanish no-news edition without calling the generator."""
+        """Persist the explicit English no-news edition without calling the generator."""
         return self._store(
             Digest(
                 title=NO_NEWS_TITLE,

@@ -64,18 +64,18 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def password_problem(password: str, confirm: str) -> str | None:
-    """Explain in Spanish why a new password is not acceptable, or return None."""
+    """Explain why a new password is not acceptable, or return None."""
     if len(password) < MIN_PASSWORD_LENGTH:
-        return f"La clave debe tener al menos {MIN_PASSWORD_LENGTH} caracteres."
+        return f"The password must have at least {MIN_PASSWORD_LENGTH} characters."
     if password != confirm:
-        return "Las dos claves no coinciden."
+        return "The two passwords do not match."
     return None
 
 
 def username_problem(username: str) -> str | None:
-    """Explain in Spanish why a username is not acceptable, or return None."""
+    """Explain why a username is not acceptable, or return None."""
     if not 3 <= len(username) <= 50 or not set(username) <= USERNAME_CHARS:
-        return "El usuario debe tener entre 3 y 50 letras, números, puntos, guiones o guiones bajos."
+        return "The username must be 3 to 50 letters, numbers, dots, hyphens or underscores."
     return None
 
 

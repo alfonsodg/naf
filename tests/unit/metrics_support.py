@@ -73,8 +73,8 @@ def digest(
 ) -> Digest:
     """Store one report edition, optionally with one story that fixes its wall time."""
     row = Digest(
-        title="Radar semanal",
-        summary="Resumen del periodo.",
+        title="Weekly Radar",
+        summary="Summary of the period.",
         period_start=db(created - timedelta(days=1)),
         period_end=db(created),
         filters={},
@@ -88,8 +88,8 @@ def digest(
     if latency_seconds is not None:
         row.stories = [
             DigestStory(
-                title="Historia uno",
-                summary="Resumen de la historia.",
+                title="Story one",
+                summary="Summary of the story.",
                 claims=[],
                 citations=[],
                 order_index=0,

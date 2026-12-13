@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_badge %}
-{% block title %}Informes · naf{% endblock %}
+{% block title %}Reports · naf{% endblock %}
 {% block content %}
-<section class="hero" aria-labelledby="titulo">
-  <p class="eyebrow">Radar de noticias</p>
-  <h1 id="titulo">Informes</h1>
-  <p>Genera un informe a partir de tus fuentes y escúchalo con su transcripción.</p>
-  <ul class="stats" aria-label="Resumen de informes">
-    <li class="stat"><span class="stat__value">{{ counts.total }}</span> <span class="stat__label">Informes</span></li>
-    <li class="stat"><span class="stat__value">{{ counts.ready }}</span> <span class="stat__label">Listos</span></li>
-    <li class="stat"><span class="stat__value">{{ counts.with_audio }}</span> <span class="stat__label">Con audio</span></li>
+<section class="hero" aria-labelledby="title">
+  <p class="eyebrow">News radar</p>
+  <h1 id="title">Reports</h1>
+  <p>Generate a report from your sources and listen to it with its transcript.</p>
+  <ul class="stats" aria-label="Report summary">
+    <li class="stat"><span class="stat__value">{{ counts.total }}</span> <span class="stat__label">Reports</span></li>
+    <li class="stat"><span class="stat__value">{{ counts.ready }}</span> <span class="stat__label">Ready</span></li>
+    <li class="stat"><span class="stat__value">{{ counts.with_audio }}</span> <span class="stat__label">With audio</span></li>
   </ul>
 </section>
 
@@ -17,54 +17,54 @@
 {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
 
 <div class="layout">
-  <section class="card" aria-labelledby="crear">
-    <h2 id="crear" class="card__title"><span class="card__icon" aria-hidden="true">✦</span>Crear un informe</h2>
+  <section class="card" aria-labelledby="create">
+    <h2 id="create" class="card__title"><span class="card__icon" aria-hidden="true">✦</span>Create a report</h2>
     <form method="post" action="/ui/reports" class="form">
       <fieldset>
-        <legend>Periodo</legend>
+        <legend>Period</legend>
         <div class="grid">
           <div class="field">
-            <label for="period_start">Inicio</label>
+            <label for="period_start">Start</label>
             <input type="datetime-local" id="period_start" name="period_start" value="{{ form.period_start }}">
           </div>
           <div class="field">
-            <label for="period_end">Fin</label>
+            <label for="period_end">End</label>
             <input type="datetime-local" id="period_end" name="period_end" value="{{ form.period_end }}">
           </div>
         </div>
-        <p class="hint">Si dejas las fechas vacías se usa la ventana configurada. Las horas se interpretan como UTC.</p>
+        <p class="hint">If you leave the dates empty, the configured window is used. Times are read as UTC.</p>
       </fieldset>
 
       <div class="field">
-        <label for="max_entries">Máximo de entradas</label>
+        <label for="max_entries">Maximum entries</label>
         <input type="number" id="max_entries" name="max_entries" min="1" inputmode="numeric"
                value="{{ form.max_entries }}" placeholder="40">
       </div>
 
       <div class="check">
         <input type="checkbox" id="since_last" name="since_last" value="on"{% if form.since_last %} checked{% endif %}>
-        <label for="since_last">Solo desde el último informe</label>
+        <label for="since_last">Only since the last report</label>
       </div>
-      <p class="hint">Con esta opción se ignora el periodo y se usan las entradas posteriores al último cursor guardado.</p>
+      <p class="hint">This option ignores the period and uses the entries after the last saved cursor.</p>
 
       <div class="field">
-        <label for="tags">Etiquetas</label>
-        <input type="text" id="tags" name="tags" value="{{ form.tags }}" placeholder="inteligencia artificial, modelos">
-        <p class="hint">Separa las etiquetas con comas; se exigen todas.</p>
+        <label for="tags">Tags</label>
+        <input type="text" id="tags" name="tags" value="{{ form.tags }}" placeholder="artificial intelligence, models">
+        <p class="hint">Separate tags with commas; all of them are required.</p>
       </div>
 
       <div class="field">
-        <label for="search">Búsqueda</label>
-        <input type="search" id="search" name="search" value="{{ form.search }}" placeholder="modelo, seguridad, investigación">
+        <label for="search">Search</label>
+        <input type="search" id="search" name="search" value="{{ form.search }}" placeholder="model, security, research">
       </div>
 
-      <button type="submit" class="button">Generar informe</button>
-      <p class="hint">La generación puede tardar unos minutos. El informe queda guardado con sus fuentes.</p>
+      <button type="submit" class="button">Generate report</button>
+      <p class="hint">Generation can take a few minutes. The report is saved with its sources.</p>
     </form>
   </section>
 
-  <section class="card" aria-labelledby="historial">
-    <h2 id="historial" class="card__title"><span class="card__icon" aria-hidden="true">☰</span>Historial reciente</h2>
+  <section class="card" aria-labelledby="history">
+    <h2 id="history" class="card__title"><span class="card__icon" aria-hidden="true">☰</span>Recent history</h2>
     {% if reports %}
     <ul class="report-list">
       {% for report in reports %}
@@ -74,13 +74,13 @@
           {{ status_badge(report.status, status_labels) }}
           <span>#{{ report.report_id }}</span>
           <span>{{ report.created_at | instant }}</span>
-          <span>{{ "♪ Con audio" if report.has_audio else "Sin audio" }}</span>
+          <span>{{ "♪ With audio" if report.has_audio else "No audio" }}</span>
         </p>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="empty">Todavía no hay informes. Crea el primero con el formulario.</p>
+    <p class="empty">No reports yet. Create the first one with the form.</p>
     {% endif %}
   </section>
 </div>

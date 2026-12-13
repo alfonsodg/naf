@@ -56,9 +56,9 @@ async def test_mark_all_read_uses_the_narrowest_scope(scope: dict[str, int], exp
 )
 def test_content_is_sanitized_before_rendering(dangerous: str) -> None:
     """Scripts, event handlers, javascript: URLs and frames never survive."""
-    cleaned = safe_content(f"<p>Texto</p>{dangerous}")
+    cleaned = safe_content(f"<p>Text</p>{dangerous}")
 
-    assert "<p>Texto</p>" in cleaned
+    assert "<p>Text</p>" in cleaned
     for marker in ("<script", "onerror", "javascript:", "<iframe"):
         assert marker not in cleaned
 

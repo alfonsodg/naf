@@ -103,7 +103,7 @@ def test_the_page_classifies_the_backlog_and_reports_the_count(
     assert response.headers["location"] == "/sources?notice=classified&classified=2"
     page = client.get(response.headers["location"])
     assert page.status_code == 200
-    assert "Se clasificaron 2 novedades." in page.text
+    assert "Classified 2 new entries." in page.text
     assert 'action="/ui/classify"' in page.text
     assert [call["entry_id"] for call in classifier.calls] == [2, 1]
     assert session.execute(select(EntryClassification)).scalars().all() != []
@@ -134,9 +134,9 @@ def test_a_provider_failure_reports_what_was_completed(session: Session, wire: C
     assert response.headers["location"] == "/sources?error=classify&classified=1"
     page = client.get(response.headers["location"])
     assert page.status_code == 200
-    assert "Se clasificaron 1 novedades antes del fallo." in page.text
-    assert "No se pudo completar la clasificación" in page.text
-    assert "Volver a intentarlo" in page.text
+    assert "Classified 1 new entries before the failure." in page.text
+    assert "Could not complete the classification" in page.text
+    assert "Try again" in page.text
     assert "the provider refused" not in page.text
 
 
@@ -148,7 +148,7 @@ def test_an_unconfigured_model_is_explained(session: Session, wire: Callable[...
 
     assert response.headers["location"] == "/sources?error=classify-config"
     page = client.get(response.headers["location"])
-    assert "La clasificación no está configurada" in page.text
+    assert "Classification is not configured" in page.text
     assert classifier.calls == []
 
 
@@ -160,5 +160,5 @@ def test_an_invalid_limit_is_explained(session: Session, wire: Callable[..., Fak
 
     assert response.headers["location"] == "/sources?error=classify-limit"
     page = client.get(response.headers["location"])
-    assert "entre 1 y 20" in page.text
+    assert "between 1 and 20" in page.text
     assert session.execute(select(EntryClassification)).first() is None

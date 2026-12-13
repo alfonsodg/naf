@@ -1,4 +1,4 @@
-# Alexa skill "Radar de noticias NAF"
+# Alexa skill "NAF News Radar"
 
 Personal custom skill that plays the newest NAF report on an Echo and asks NAF
 for a new one (#69). It stays in the development stage of the owner's Amazon
@@ -9,12 +9,12 @@ without publication or certification.
 
 | Say | Effect |
 | --- | --- |
-| "Alexa, abre radar de noticias" | Welcome with the two options |
-| "… pon el último informe" | Plays the newest ready report; if it has no audio yet, starts it |
-| "… prepara un informe nuevo" | Starts a "since the last one" report and its audio in the background |
-| "Alexa, pausa / continúa" | Pause and resume where it stopped |
-| "Alexa, siguiente / anterior" | Next or previous story of the report |
-| "Alexa, desde el principio" | Start the report over |
+| "Alexa, open news radar" | Welcome with the two options |
+| "… play the latest report" | Plays the newest ready report; if it has no audio yet, starts it. `LatestReportIntent`; also "read the latest report", "what is new", "play the news" |
+| "… prepare a new report" | Starts a "since the last one" report and its audio in the background. `NewReportIntent`; also "make a new report", "update the report" |
+| "Alexa, pause / resume" | Pause and resume where it stopped |
+| "Alexa, next / previous" | Next or previous story of the report |
+| "Alexa, start over" | Start the report over |
 
 Loop, shuffle, and repeat answer that they are not available.
 
@@ -22,9 +22,10 @@ Loop, shuffle, and repeat answer that they are not available.
 
 - `skill-package/skill.json`: manifest; endpoint `https://naf.apulab.info/alexa`,
   certificate type `Trusted` (Let's Encrypt), interface `AUDIO_PLAYER`.
-- `skill-package/interactionModels/custom/{es-US,es-MX,es-ES}.json`: the same
-  Spanish model for the three Spanish locales Alexa supports, so the skill
-  works whatever country the Amazon account is registered in.
+- `skill-package/interactionModels/custom/en-US.json`: the single `en-US`
+  interaction model (invocation name `news radar`, intents
+  `LatestReportIntent` and `NewReportIntent`, English sample phrases). The
+  Echo devices must use English (US) for the skill to answer.
 
 ## Create the skill (owner's account)
 
@@ -32,19 +33,17 @@ The agent cannot sign in to Amazon, so these steps are done once by the owner.
 
 1. Sign in to the [Alexa developer console](https://developer.amazon.com/alexa/console/ask)
    with the same Amazon account the Echo devices use.
-2. Create skill: name "Radar de noticias NAF", model **Custom**, hosting
-   **Provision your own**, primary locale Spanish (US, Mexico, or Spain,
-   whichever the Echo uses), template **Start from scratch**.
-3. Build > Interaction Model > JSON Editor: paste the matching file from
-   `skill-package/interactionModels/custom/` and **Build skill**. Add the other
-   two Spanish locales from Language settings if wanted and paste the same model.
+2. Create skill: name "NAF News Radar", model **Custom**, hosting
+   **Provision your own**, primary locale English (US), template **Start from scratch**.
+3. Build > Interaction Model > JSON Editor: paste `skill-package/interactionModels/custom/en-US.json` and **Build skill**.
+   Set the Echo language to English (US) in the Alexa app.
 4. Build > Interfaces: enable **Audio Player**, Save, and build again.
 5. Build > Endpoint: **HTTPS**, Default Region
    `https://naf.apulab.info/alexa`, certificate option *My development
    endpoint has a certificate from a trusted certificate authority*. Save.
 6. Copy the **Skill ID** (`amzn1.ask.skill.…`) from the endpoint page and send
    it to the operator, who sets `NAF_ALEXA_SKILL_ID` on the server.
-7. Test tab: set testing to **Development**. Type "abre radar de noticias" in
+7. Test tab: set testing to **Development**. Type "open news radar" in
    the simulator, then try it on the Echo.
 
 Optional: the ASK CLI can deploy this package instead of steps 2-5

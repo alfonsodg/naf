@@ -54,8 +54,8 @@ def test_the_speech_engine_has_a_documented_default_configuration() -> None:
 
     assert settings.tts_model_path == ""
     assert settings.tts_voices_path == ""
-    assert settings.tts_voice == "ef_dora"
-    assert settings.tts_language == "es-ES"
+    assert settings.tts_voice == "af_heart"
+    assert settings.tts_language == "en-US"
     assert settings.tts_speed == 1.0
     assert settings.tts_segment_pause_ms == 500
     assert settings.llm_reasoning_effort == ""

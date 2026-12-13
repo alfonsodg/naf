@@ -28,7 +28,7 @@ def entry(entry_id: int) -> dict[str, Any]:
         **ENTRY,
         "id": entry_id,
         "url": f"https://creator.test/entry-{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "published_at": f"2026-11-{entry_id + 10:02d}T10:00:00Z",
     }
 
@@ -92,15 +92,15 @@ class FakeClassifier(Classifier):
         if item.get("entry_id") in self.fail_on:
             raise ClassificationError(f"the provider refused entry {item.get('entry_id')}")
         return Classification(
-            category="Tecnología y software",
-            categories=["Tecnología y software", "IA y modelos"],
+            category="Technology and software",
+            categories=["Technology and software", "AI and models"],
             tags=["modelos", "lanzamiento"],
             pub_type="announcement",
             is_official=True,
             confidence=0.9,
             uncertainty=False,
             review_needed=False,
-            rationale="La entrada anuncia el lanzamiento en el canal del creador.",
+            rationale="The entry announces a release on the creator channel.",
             models=[
                 ModelMention(
                     name="Modelo X",

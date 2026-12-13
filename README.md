@@ -9,10 +9,10 @@
 | **Author** | Alfonso de la Guarda Reyes |
 | **Location** | `README.md` |
 
-News aggregator with categorized feeds and on-demand audio reports in Spanish.
+News aggregator with categorized feeds and on-demand audio reports in English.
 
 `naf` reuses [Miniflux](https://github.com/miniflux/v2) as the feed reader and
-adds what it does not provide: on-demand Spanish text and audio digests with
+adds what it does not provide: on-demand English text and audio digests with
 mandatory citations, plus optional classification of model and product
 announcements.
 
@@ -21,7 +21,7 @@ announcements.
 - Keep every entry from every subscribed feed readable and searchable.
 - Preserve provenance: source feed, canonical URL, author, and publication
   date, including which content level the feed actually publishes.
-- Generate Spanish reports and audio only on demand, with citations for every
+- Generate English reports and audio only on demand, with citations for every
   factual claim.
 - Never duplicate the reader: subscriptions and read state stay in Miniflux.
 
@@ -284,7 +284,7 @@ keeps everything. The delete answer keeps `feed_id` and `removed` and adds a
 
 ## Reports
 
-`POST /api/v1/reports` turns a selection of entries into a Spanish report with
+`POST /api/v1/reports` turns a selection of entries into an English report with
 citations, stores it, and returns the edition. The selection accepts a period
 (UTC), feeds, categories, tags, a reader search, read/starred state, and
 `since_last`, which starts after the newest saved cursor so nothing is reported
@@ -300,7 +300,7 @@ header `Prefer: respond-async` (RFC 7240), `POST /api/v1/reports` and
 `POST /api/v1/reports/{id}/audio` answer `202` with a task and a `Location`
 to follow (`GET /api/v1/tasks/{id}`: `queued`, `running`, `done`, `failed`);
 without it they keep waiting for the result as before. The web pages always use
-tasks: "Generar informe" and "Generar audio" open a page that reloads itself
+tasks: "Generate report" and "Generate audio" open a page that reloads itself
 until the edition is ready, a second audio request for the same edition joins
 the running one, and a restart marks unfinished tasks as failed so they can be
 retried.
@@ -310,7 +310,7 @@ retried.
   the model cannot invent them. One repair attempt is allowed before the edition
   fails with `502`.
 - An empty selection answers `201` with `status: no_news` and an explicit
-  Spanish message; it never recycles an older report.
+  English message; it never recycles an older report.
 - Each edition keeps its filters, the included entry ids, the model, the prompt
   version, and the cursor, which is what makes it reproducible.
 - `GET /api/v1/reports` lists the history and `GET /api/v1/reports/{id}` returns
@@ -320,7 +320,7 @@ retried.
   `503 REPORT_GENERATOR_NOT_CONFIGURED` and the history stays readable.
 
 `POST /api/v1/reports/{report_id}/audio` synthesizes the stored edition with
-Kokoro ONNX and a Spanish voice, concatenates the segments into one mono 24 kHz
+Kokoro ONNX and an English voice (default `af_heart`, language `en-US`), concatenates the segments into one mono 24 kHz
 WAV, and stores it as an immutable asset. `GET /api/v1/reports/{report_id}/audio`
 returns the file, and the report detail lists its duration, size, provider, and
 voice. A second request returns the stored asset unless `force=true`; a
@@ -343,7 +343,7 @@ so nothing is force-fitted into a category.
 `POST /api/v1/classifications/run` classifies a bounded batch (`limit` 1–20) of
 the newest entries that have no stored classification. Corrected rows are never
 revisited, and the first provider failure stops the pass while keeping what was
-already stored, with a Spanish `stopped_reason`. The pending endpoint
+already stored, with an English `stopped_reason`. The pending endpoint
 (`GET /api/v1/classifications/pending?limit=20`) sizes the recent backlog
 without walking the full reader history.
 
@@ -377,8 +377,8 @@ second deployment, and the browser never talks to Miniflux directly. The pages c
 
 The report page links every claim to its source, inlines the segments stored
 with the audio asset, highlights the segment being spoken, and seeks when a
-segment is selected. Spanish labels and messages are the only user-facing
-text; a generation or speech failure re-renders the text edition without
+segment is selected. English labels and messages are the only user-facing
+text, with no i18n catalog; a generation or speech failure re-renders the text edition without
 leaking the provider detail. The API stores and serves every instant in UTC;
 the pages render them in `NAF_DISPLAY_TIMEZONE` (default `UTC`) and append the
 zone abbreviation, so a period reads in the deployment's local time without
@@ -389,7 +389,7 @@ follow the system setting. Colors live only in `static/tokens.css`; the other
 stylesheets (`base`, `layout`, `components`, `pages`) use the tokens. Each
 publication type has a color family (release violet, news blue, research teal,
 analysis amber, other slate) shown on the story border and on a chip that
-always prints the Spanish label, and each report status pairs a symbol with its
+always prints the English label, and each report status pairs a symbol with its
 label, so color never carries meaning alone. `tests/unit/test_ui_design.py`
 checks that every text pair reaches WCAG AA 4.5:1 and every accent 3:1 in both
 themes, and that no stylesheet loads anything from the network.

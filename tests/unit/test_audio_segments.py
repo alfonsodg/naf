@@ -74,8 +74,8 @@ def test_the_script_tags_the_header_and_every_story(audio_digest: Callable[..., 
     blocks = build_blocks(digest)
 
     assert [block.story_index for block in blocks] == [None, None, 0, 0, 0, 1, 1, 1]
-    assert blocks[0].text == "Radar semanal"
-    assert blocks[2].text == "Historia uno"
+    assert blocks[0].text == "Weekly Radar"
+    assert blocks[2].text == "Story one"
 
 
 def test_a_segment_that_fails_once_is_retried_and_the_asset_is_stored(

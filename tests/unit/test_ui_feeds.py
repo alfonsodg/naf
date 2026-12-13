@@ -13,7 +13,7 @@ from app.routers import ui, ui_feeds
 
 client = TestClient(app, follow_redirects=False)
 OPML = """<?xml version="1.0"?><opml version="2.0"><body>
-<outline text="Tecnología"><outline type="rss" text="Uno" xmlUrl="https://uno.test/rss"/></outline>
+<outline text="Technology"><outline type="rss" text="One" xmlUrl="https://one.test/rss"/></outline>
 </body></opml>"""
 
 
@@ -46,8 +46,8 @@ def test_the_sources_page_offers_every_action(session: Session, reader: ReadingR
         'action="/ui/feeds/1/refresh"',
         'action="/ui/feeds/1/pause"',
         'href="/sources/1/delete"',
-        ">Reanudar<",
-        ">Pausar<",
+        ">Resume<",
+        ">Pause<",
     ):
         assert marker in body
 
@@ -75,7 +75,7 @@ def test_a_pasted_list_and_an_opml_file_are_both_imported(
     client.post("/ui/feeds/intake", files={"opml": ("subs.opml", OPML, "text/xml")})
 
     assert [candidate.url for candidate in intake.batches[0]] == ["https://a.test/rss", "https://b.test/rss"]
-    assert [candidate.url for candidate in intake.batches[1]] == ["https://uno.test/rss"]
+    assert [candidate.url for candidate in intake.batches[1]] == ["https://one.test/rss"]
 
 
 def test_an_empty_import_is_refused(session: Session, reader: ReadingReader, intake: RecordingIntake) -> None:  # noqa: F811
@@ -104,18 +104,18 @@ def test_deleting_needs_the_confirmation_page(session: Session, reader: ReadingR
     refused = client.post("/ui/feeds/1/delete", data={})
     deleted = client.post("/ui/feeds/1/delete", data={"confirm": "1"})
 
-    assert "también se borran todas sus entradas" in page
+    assert "also deletes all its entries" in page
     assert refused.headers["location"] == "/sources?error=delete-confirm"
     assert deleted.headers["location"] == "/sources?notice=deleted"
     assert reader.names().count("delete_feed") == 1 and 1 not in reader.feeds
 
 
 def test_the_navigation_is_the_single_frontend(session: Session, reader: ReadingReader) -> None:  # noqa: F811
-    """Lectura comes first and there is no link to a second interface."""
+    """Reading comes first and there is no link to a second interface."""
     body = client.get("/sources").text
 
-    assert 'href="/read"' in body and ">Lectura<" in body
-    assert ">Lector<" not in body
+    assert 'href="/read"' in body and ">Reading<" in body
+    assert ">Reader<" not in body
 
 
 def test_the_second_interface_support_is_gone() -> None:
@@ -130,5 +130,5 @@ def test_the_last_check_is_shown_in_the_display_zone(session: Session, reader: R
     """The reader's ISO timestamp is rendered like every other date."""
     body = client.get("/sources").text
 
-    assert "23/11/2026 09:00" in body
+    assert "2026-11-23 09:00" in body
     assert "2026-11-23T09:00:00Z" not in body

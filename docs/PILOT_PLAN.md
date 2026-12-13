@@ -1,5 +1,7 @@
 # Pilot Plan: 12 feeds, seven days, and a go/no-go
 
+> **Note (2026-12-13, #72):** the product moved to English. This record describes the earlier Spanish TTS pilot and is kept unchanged.
+
 | | |
 |---|---|
 | **Project** | naf — Categorized feed aggregator with audio reports |

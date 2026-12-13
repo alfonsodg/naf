@@ -1,1 +1,1 @@
-"""TTS adapters: local Spanish speech synthesis."""
+"""TTS adapters: local English speech synthesis."""

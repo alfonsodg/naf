@@ -215,7 +215,7 @@ def build_blocks(digest: Digest) -> list[ScriptBlock]:
 
 
 def build_script(digest: Digest) -> str:
-    """Flatten the edition into the Spanish reading script one voice reads."""
+    """Flatten the edition into the English reading script one voice reads."""
     return "\n\n".join(block.text for block in build_blocks(digest))
 
 

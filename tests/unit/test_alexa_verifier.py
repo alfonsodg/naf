@@ -61,7 +61,7 @@ def test_amazon_invalid_url_forms_are_rejected(url: str) -> None:
 async def test_a_correctly_signed_request_passes_and_the_chain_is_cached() -> None:
     """A valid chain and signature are accepted; the chain is downloaded once."""
     chain = build_chain()
-    body = raw(envelope(intent("UltimoInformeIntent")))
+    body = raw(envelope(intent("LatestReportIntent")))
     fetched: list[str] = []
     verifier = _verifier(chain.pem, chain.root, fetched)
 
@@ -74,16 +74,16 @@ async def test_a_correctly_signed_request_passes_and_the_chain_is_cached() -> No
 async def test_a_tampered_body_is_rejected() -> None:
     """The signature covers the exact body."""
     chain = build_chain()
-    body = raw(envelope(intent("UltimoInformeIntent")))
+    body = raw(envelope(intent("LatestReportIntent")))
 
     with pytest.raises(AlexaVerificationError):
-        await _verifier(chain.pem, chain.root).verify(CERT_URL, chain.sign(body), body.replace(b"Ultimo", b"Nuevo"))
+        await _verifier(chain.pem, chain.root).verify(CERT_URL, chain.sign(body), body.replace(b"Latest", b"Oldest"))
 
 
 async def test_a_missing_or_garbled_signature_is_rejected() -> None:
     """An absent header or non-base64 value fails before any cryptography."""
     chain = build_chain()
-    body = raw(envelope(intent("UltimoInformeIntent")))
+    body = raw(envelope(intent("LatestReportIntent")))
     verifier = _verifier(chain.pem, chain.root)
 
     for signature in ("", "not base64 !!"):
@@ -95,7 +95,7 @@ async def test_a_missing_or_garbled_signature_is_rejected() -> None:
 async def test_a_wrong_or_expired_signing_certificate_is_rejected(kwargs: dict[str, object]) -> None:
     """The signing certificate must name echo-api.amazon.com and be valid now."""
     chain = build_chain(**kwargs)  # type: ignore[arg-type]
-    body = raw(envelope(intent("UltimoInformeIntent")))
+    body = raw(envelope(intent("LatestReportIntent")))
 
     with pytest.raises(AlexaVerificationError):
         await _verifier(chain.pem, chain.root).verify(CERT_URL, chain.sign(body), body)
@@ -105,7 +105,7 @@ async def test_a_chain_to_an_untrusted_root_is_rejected() -> None:
     """A self-made chain signed correctly still fails without a trusted root."""
     chain = build_chain()
     other = build_chain()
-    body = raw(envelope(intent("UltimoInformeIntent")))
+    body = raw(envelope(intent("LatestReportIntent")))
 
     with pytest.raises(AlexaVerificationError):
         await _verifier(chain.pem, other.root).verify(CERT_URL, chain.sign(body), body)

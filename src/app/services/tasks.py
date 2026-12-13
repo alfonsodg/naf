@@ -3,7 +3,7 @@
 A request records a task and returns at once; the work runs after the response
 in the same process, with its own session. The task row is what a page or a
 client follows, and a restart turns every unfinished task into a failed one so
-the user can retry it. Messages stored on a task are Spanish and never carry
+the user can retry it. Messages stored on a task are English and never carry
 the provider's raw answer.
 """
 
@@ -31,11 +31,11 @@ from app.services.reporting import ReportService
 logger = get_logger(__name__)
 
 ACTIVE = ("queued", "running")
-READER_FAILED = "No se pudo consultar el lector de fuentes. Comprueba que el motor de lectura esté disponible."
-CITATIONS_FAILED = "El informe generado no tiene una fuente válida para cada afirmación. No se ha publicado."
-GENERATION_FAILED = "No se pudo generar el informe. Inténtalo de nuevo más tarde."
-AUDIO_FAILED = "No se pudo generar el audio. El informe de texto sigue disponible y puedes volver a intentarlo."
-INTERRUPTED = "La tarea se interrumpió por un reinicio del servicio; vuelve a intentarlo."
+READER_FAILED = "The feed reader could not be queried. Check that the reading engine is available."
+CITATIONS_FAILED = "The generated report does not have a valid source for every claim. It was not published."
+GENERATION_FAILED = "The report could not be generated. Try again later."
+AUDIO_FAILED = "The audio could not be generated. The text report is still available and you can try again."
+INTERRUPTED = "The task was interrupted by a service restart; try again."
 
 
 @dataclass(frozen=True)
@@ -132,7 +132,7 @@ def task_view(task: BackgroundTask) -> dict[str, Any]:
 
 
 async def _generate(session: Session, payload: ReportCreateRequest, deps: TaskDeps) -> tuple[int | None, str | None]:
-    """Generate one report; return its id, or the Spanish reason it failed."""
+    """Generate one report; return its id, or the English reason it failed."""
     try:
         if deps.reader is None or deps.generator is None:
             raise ReportGenerationError("the report task has no reader or generator")
@@ -150,7 +150,7 @@ async def _generate(session: Session, payload: ReportCreateRequest, deps: TaskDe
 
 
 async def _synthesize(session: Session, report_id: int, force: bool, deps: TaskDeps) -> str | None:
-    """Synthesize one edition (and its MP3 when Alexa is on); return the Spanish reason it failed."""
+    """Synthesize one edition (and its MP3 when Alexa is on); return the English reason it failed."""
     try:
         digest = ReportService.get_report(session, report_id)
         if digest is None or deps.tts is None or deps.storage is None:

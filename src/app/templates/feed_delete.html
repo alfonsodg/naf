@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Eliminar fuente · naf{% endblock %}
+{% block title %}Delete source · naf{% endblock %}
 {% block content %}
-{% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/sources">Volver a fuentes</a>.</p>{% endif %}
+{% if error %}<p class="alert alert--error" role="alert">{{ error }} <a href="/sources">Back to sources</a>.</p>{% endif %}
 {% if feed %}
-<section class="card card--danger" aria-labelledby="titulo">
-  <p class="eyebrow">Eliminar fuente</p>
-  <h1 id="titulo">{{ feed.title or feed.url }}</h1>
-  <p class="alert alert--error" role="alert">Al eliminar esta fuente también se borran todas sus entradas del motor de lectura. Los informes ya generados conservan sus citas. Si solo quieres dejar de recibir novedades, usa «Pausar».</p>
+<section class="card card--danger" aria-labelledby="title">
+  <p class="eyebrow">Delete source</p>
+  <h1 id="title">{{ feed.title or feed.url }}</h1>
+  <p class="alert alert--error" role="alert">Deleting this source also deletes all its entries from the reading engine. Reports already generated keep their citations. If you only want to stop receiving new entries, use “Pause”.</p>
   <p class="muted">{{ feed.url }}</p>
   <form method="post" action="/ui/feeds/{{ feed.feed_id }}/delete" class="toolbar">
     <input type="hidden" name="confirm" value="1">
-    <button type="submit" class="button button--danger">Eliminar definitivamente</button>
-    <a class="link-button" href="/sources">Cancelar</a>
+    <button type="submit" class="button button--danger">Delete permanently</button>
+    <a class="link-button" href="/sources">Cancel</a>
   </form>
 </section>
 {% endif %}

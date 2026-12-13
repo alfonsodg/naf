@@ -80,7 +80,7 @@ async def reading_entry(entry_id: int, request: Request, session: SessionDep) ->
             raw["status"] = "read"
     except MinifluxAPIError as exc:
         if exc.status_code == 404:
-            return not_found(request, "No existe ninguna entrada con ese identificador.")
+            return not_found(request, "No entry exists with that identifier.")
         return render(request, "entry.html", {"entry": None, "error": READER_ERROR}, status_code=502)
     context = {
         "entry": entry_view(normalize_entry(raw)),
