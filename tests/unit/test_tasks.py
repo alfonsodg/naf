@@ -170,7 +170,7 @@ def test_a_restart_fails_the_unfinished_tasks(session: Session) -> None:
 
     session.expire_all()
     assert store.get(queued.id).status == "failed" and store.get(running.id).status == "failed"
-    assert "reinicio" in (store.get(running.id).error or "")
+    assert "restart" in (store.get(running.id).error or "")
     assert store.get(finished.id).status == "done"
 
 

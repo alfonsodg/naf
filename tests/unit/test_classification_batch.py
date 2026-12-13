@@ -133,7 +133,7 @@ def test_batch_stops_on_the_first_provider_failure_and_reports_it(session: Sessi
     body = response.json()
     assert body["classified"] == 2
     assert body["entry_ids"] == [5, 4]
-    assert "proveedor" in body["stopped_reason"]
+    assert "provider" in body["stopped_reason"]
     assert [call["entry_id"] for call in classifier.calls] == [5, 4, 3]
     assert reader.calls == [5, 4, 3]
     stored = session.execute(select(EntryClassification.entry_id).order_by(EntryClassification.entry_id)).scalars()
