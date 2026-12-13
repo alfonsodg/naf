@@ -110,7 +110,7 @@ def test_launch_offers_both_options_and_keeps_listening(session: Session, wire: 
 
     reply = _ask(envelope({"type": "LaunchRequest"}))
 
-    assert "último informe" in reply["outputSpeech"]["text"] and "nuevo" in reply["outputSpeech"]["text"]
+    assert "latest report" in reply["outputSpeech"]["text"] and "new report" in reply["outputSpeech"]["text"]
     assert reply["shouldEndSession"] is False and reply["reprompt"]["outputSpeech"]["text"]
 
 
@@ -150,7 +150,7 @@ def test_no_report_yet_is_said_plainly(session: Session, wire: Callable[..., Any
 
     reply = _ask(envelope(intent("UltimoInformeIntent")))
 
-    assert "Todavía no hay informes" in reply["outputSpeech"]["text"]
+    assert "no reports yet" in reply["outputSpeech"]["text"]
 
 
 def test_a_new_report_runs_as_one_task_and_gets_its_audio(session: Session, wire: Callable[..., Any]) -> None:
@@ -163,7 +163,7 @@ def test_a_new_report_runs_as_one_task_and_gets_its_audio(session: Session, wire
     task = session.execute(select(BackgroundTask)).scalars().one()
     assert task.kind == "report_audio" and task.status == "done" and task.report_id is not None
     assert session.execute(select(AudioAsset)).scalars().one().digest_id == task.report_id
-    assert "informe nuevo" in reply["outputSpeech"]["text"]
+    assert "new report" in reply["outputSpeech"]["text"]
 
 
 def test_pause_stops_and_resume_continues_from_the_offset(session: Session, wire: Callable[..., Any]) -> None:
@@ -193,7 +193,7 @@ def test_next_and_previous_move_between_stories(session: Session, wire: Callable
 
     assert following["directives"][0]["audioItem"]["stream"]["offsetInMilliseconds"] == 9000
     assert previous["directives"][0]["audioItem"]["stream"]["offsetInMilliseconds"] == 0
-    assert "última historia" in last["outputSpeech"]["text"]
+    assert "last story" in last["outputSpeech"]["text"]
     assert again["directives"][0]["audioItem"]["stream"]["offsetInMilliseconds"] == 0
 
 
@@ -204,7 +204,7 @@ def test_unsupported_player_commands_are_declined(session: Session, wire: Callab
 
     reply = _ask(envelope(intent(name)))
 
-    assert "no está disponible" in reply["outputSpeech"]["text"]
+    assert "not available" in reply["outputSpeech"]["text"]
 
 
 def test_help_stop_and_fallback(session: Session, wire: Callable[..., Any]) -> None:
@@ -217,7 +217,7 @@ def test_help_stop_and_fallback(session: Session, wire: Callable[..., Any]) -> N
 
     assert helped["shouldEndSession"] is False
     assert stopped["directives"] == [{"type": "AudioPlayer.Stop"}] and stopped["shouldEndSession"] is True
-    assert "último informe" in fallback["outputSpeech"]["text"]
+    assert "latest report" in fallback["outputSpeech"]["text"]
 
 
 @pytest.mark.parametrize(
