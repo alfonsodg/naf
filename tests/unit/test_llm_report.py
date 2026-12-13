@@ -312,3 +312,10 @@ def test_validate_citations_checks_identifiers_and_claims() -> None:
     digest.stories[0].citations[0].entry_id = "101"
     digest.stories[0].claims = []
     assert generator.validate_citations(digest, ENTRIES) is False
+
+
+def test_the_system_prompt_asks_for_english_with_attribution() -> None:
+    from app.adapters.llm.openai_report import SYSTEM_PROMPT
+
+    assert "clear English" in SYSTEM_PROMPT and '"according to ..."' in SYSTEM_PROMPT
+    assert "español" not in SYSTEM_PROMPT

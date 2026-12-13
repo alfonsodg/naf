@@ -70,7 +70,7 @@ class ClassificationView(BaseModel):
     confidence: float = Field(default=0.0, description="Confidence of the automatic answer, 0 to 1")
     uncertainty: bool = Field(default=False, description="The classifier could not place the entry with confidence")
     review_needed: bool = Field(default=False, description="The entry asks for human review")
-    rationale: str = Field(default="", description="Why the classifier answered this, in Spanish")
+    rationale: str = Field(default="", description="Why the classifier answered this, in English")
     source: ClassificationSource = Field(default="auto", description="Whether the classifier or the user owns it")
     model: str = Field(default="", description="LLM that produced the automatic answer")
     created_at: datetime | None = Field(default=None, description="When the row was first stored, in UTC")
@@ -151,7 +151,7 @@ class ClassificationResponse(BaseModel):
 
     data: ClassificationView
     models: list[ModelMentionView] = Field(default_factory=list)
-    notice: str | None = Field(default=None, description="Spanish note when a user correction was preserved")
+    notice: str | None = Field(default=None, description="English note when a user correction was preserved")
 
 
 class ClassificationDetailResponse(BaseModel):
@@ -195,7 +195,7 @@ class ClassificationBatchResponse(BaseModel):
     )
     stopped_reason: str | None = Field(
         default=None,
-        description="Spanish reason when a provider or reader failure stopped the pass early",
+        description="English reason when a provider or reader failure stopped the pass early",
     )
 
 

@@ -19,12 +19,12 @@ from app.models import EntryClassification, EntryModelMention
 from app.schemas.classification import Classification, ClassificationCorrection, ModelMention
 from app.services.collector import normalize_entry
 
-PRESERVED_NOTICE = "La corrección del usuario se conserva; no se volvió a clasificar la entrada."
-PROVIDER_STOPPED = "El proveedor del modelo falló; se detuvo el lote y se conservaron las entradas ya clasificadas."
+PRESERVED_NOTICE = "The user correction is kept; the entry was not classified again."
+PROVIDER_STOPPED = "The model provider failed; the batch was stopped and the entries already classified were kept."
 READER_STOPPED = (
-    "No se pudo leer una entrada del lector; se detuvo el lote y se conservaron las clasificaciones ya guardadas."
+    "An entry could not be read from the reader; the batch was stopped and the saved classifications were kept."
 )
-AUTO_VALUES_HEADER = "Valores automáticos originales:"
+AUTO_VALUES_HEADER = "Original automatic values:"
 CORRECTABLE_FIELDS = ("category", "categories", "tags", "pub_type")
 BATCH_SCAN_LIMIT = 100
 

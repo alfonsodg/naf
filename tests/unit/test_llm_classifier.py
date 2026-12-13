@@ -164,3 +164,10 @@ async def test_classify_batch_preserves_the_input_order() -> None:
 
     assert len(payloads) == 2
     assert [result.category for result in results] == ["Technology and software", "Science and space"]
+
+
+def test_the_classifier_prompt_asks_for_english_suggestions() -> None:
+    from app.adapters.llm.classifier import SYSTEM_PROMPT
+
+    assert "clear English names" in SYSTEM_PROMPT
+    assert "español" not in SYSTEM_PROMPT

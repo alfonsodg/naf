@@ -63,7 +63,7 @@ class ReportStory(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     title: str = Field(description="Story headline")
-    summary: str | None = Field(default=None, description="Spanish explanation of the story")
+    summary: str | None = Field(default=None, description="English explanation of the story")
     claims: list[str] = Field(default_factory=list, description="Factual statements the story makes")
     citations: list[Citation] = Field(default_factory=list, description="Sources backing the claims")
     pub_type: str | None = Field(default=None, description="Announcement, release, research, news, or opinion")
@@ -143,7 +143,7 @@ class ReportSummary(BaseModel):
     report_id: int = Field(validation_alias="id", description="Identifier the edition is stored under")
     status: ReportStatus = Field(description="draft, ready, no_news, or failed")
     title: str = Field(description="Title of the edition; Sin novedades when nothing was published")
-    summary: str | None = Field(default=None, description="Spanish summary of the period")
+    summary: str | None = Field(default=None, description="English summary of the period")
     period_start: datetime | None = Field(default=None, description="Start of the period, in UTC")
     period_end: datetime | None = Field(default=None, description="End of the period, in UTC")
     filters: dict[str, Any] = Field(default_factory=dict, description="Selection filters the edition recorded")
