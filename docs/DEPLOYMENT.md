@@ -280,6 +280,20 @@ counted and skipped. A daily timer on the host is the expected operator:
 30 4 * * * curl -sf -u naf:<password> -X POST "http://127.0.0.1:18082/api/v1/maintenance/editions?days=90&dry_run=false" >/dev/null
 ```
 
+## Restart policy
+
+Every compose service declares `restart: unless-stopped` (#71). The host's
+unattended upgrades restart the Docker daemon when they update `docker-ce` or
+`containerd.io`, and a reboot does the same; without the policy the stack
+stayed down until someone ran `docker compose up -d` (502 at the public
+hostname on 2026-12-13). `unless-stopped` still respects a deliberate
+`docker compose stop`. Volumes are unaffected by a restart.
+
+Docker 29 can move the engine to the containerd image store during such an
+upgrade; containers created before it are then no longer listed and must be
+recreated with `docker compose up -d` once. Data lives in the named volumes and
+survives.
+
 ## Database migrations
 
 The runtime image carries `alembic.ini` and the migration scripts under
