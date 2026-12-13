@@ -227,11 +227,11 @@ def test_an_empty_selection_is_stored_as_no_news(session: Session, wire: Callabl
     assert response.status_code == 201
     body = response.json()["data"]
     assert body["status"] == "no_news"
-    assert body["title"] == "Sin novedades"
-    assert "No hay entradas nuevas" in body["summary"]
+    assert body["title"] == "No news"
+    assert "There are no new entries" in body["summary"]
     assert body["entry_ids"] == []
     assert generator.calls == []
-    assert "No hay entradas nuevas" in str(_stored(session).summary)
+    assert "There are no new entries" in str(_stored(session).summary)
 
 
 def test_a_failed_generation_is_stored_and_answered(session: Session, wire: Callable[..., None]) -> None:
@@ -246,7 +246,7 @@ def test_a_failed_generation_is_stored_and_answered(session: Session, wire: Call
     assert response.json()["detail"]["error"]["code"] == "REPORT_GENERATION_FAILED"
     assert "sk-secret" not in response.text
     failed = _stored(session)
-    assert failed.status == "failed"
+    assert failed.status == "failed" and failed.title == "Report not generated"
     assert failed.error_summary is not None and "provider rejected" in failed.error_summary
     assert "sk-secret" not in failed.error_summary
 

@@ -119,7 +119,7 @@ def test_the_latest_report_plays_through_a_signed_link(session: Session, wire: C
     wire()
     digest = _voiced(session)
 
-    reply = _ask(envelope(intent("UltimoInformeIntent")))
+    reply = _ask(envelope(intent("LatestReportIntent")))
 
     play = reply["directives"][0]
     stream = play["audioItem"]["stream"]
@@ -137,7 +137,7 @@ def test_a_ready_report_without_audio_starts_its_synthesis(session: Session, wir
     wire()
     digest = make_report(session)
 
-    reply = _ask(envelope(intent("UltimoInformeIntent")))
+    reply = _ask(envelope(intent("LatestReportIntent")))
 
     task = session.execute(select(BackgroundTask)).scalars().one()
     assert task.kind == "audio" and task.report_id == digest.id
@@ -148,7 +148,7 @@ def test_no_report_yet_is_said_plainly(session: Session, wire: Callable[..., Any
     """With nothing stored the skill explains how to get the first report."""
     wire()
 
-    reply = _ask(envelope(intent("UltimoInformeIntent")))
+    reply = _ask(envelope(intent("LatestReportIntent")))
 
     assert "no reports yet" in reply["outputSpeech"]["text"]
 
@@ -157,7 +157,7 @@ def test_a_new_report_runs_as_one_task_and_gets_its_audio(session: Session, wire
     """The voice request starts a since-last report and its audio after it."""
     wire()
 
-    reply = _ask(envelope(intent("NuevoInformeIntent")))
+    reply = _ask(envelope(intent("NewReportIntent")))
 
     session.expire_all()
     task = session.execute(select(BackgroundTask)).scalars().one()

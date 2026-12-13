@@ -151,7 +151,7 @@ async def test_an_unknown_citation_id_triggers_one_repair_call() -> None:
     assert len(requests) == 2
     repair = payloads[1]["messages"][1]["content"]
     assert "entry_id=999" in repair
-    assert "ausente de la lista" in repair
+    assert "is not in the entry list" in repair
     assert "entry_id=101" in repair
     assert digest.stories[0].citations[0].entry_id == "101"
 
