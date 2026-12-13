@@ -65,7 +65,7 @@ def _report_with_two_citations(session: Session) -> Digest:
     digest.stories = [
         DigestStory(
             title="Historia",
-            claims=["Una afirmación."],
+            claims=["One claim."],
             citations=[citation_a.model_dump(), citation_b.model_dump()],
             order_index=0,
         )
@@ -93,7 +93,7 @@ def test_a_single_citation_creates_no_relation(session: Session) -> None:
     digest.stories = [
         DigestStory(
             title="Historia",
-            claims=["Una afirmación."],
+            claims=["One claim."],
             citations=[Citation(entry_id="1", entry_url="https://a.test", title="A").model_dump()],
             order_index=0,
         )
@@ -190,7 +190,7 @@ class _Generator:
         story = GeneratedStory(
             title="Historia",
             summary="Resumen",
-            claims=["Una afirmación."],
+            claims=["One claim."],
             citations=[Citation(entry_id="1", entry_url="https://a.test", title="A")],
             pub_type="news",
         )

@@ -22,14 +22,14 @@ ENTRIES: list[dict[str, Any]] = [
         "feed_title": "Blog de X",
         "published_at": "2026-11-20T10:00:00Z",
         "tags": [{"title": "modelos"}],
-        "content": "El equipo X publicó el modelo X con pesos abiertos.",
+        "content": "Team X released model X with open weights.",
     },
     {
         "entry_id": "102",
-        "title": "Análisis independiente del modelo X",
+        "title": "Independent analysis of model X",
         "author": "Analista",
         "url": "https://example.test/analisis",
-        "feed_title": "Análisis",
+        "feed_title": "Analysis",
         "published_at": "2026-11-21T09:30:00Z",
         "tags": ["modelos"],
         "content": "Una lectura de terceros sobre el modelo X.",
@@ -55,15 +55,15 @@ def _story(**overrides: Any) -> dict[str, Any]:
     """Build one valid story of the model answer."""
     story: dict[str, Any] = {
         "title": "El modelo X llega con pesos abiertos",
-        "summary": "El equipo X publicó el modelo X y la cobertura independiente lo analiza.",
-        "claims": ["El equipo X publicó el modelo X con pesos abiertos."],
+        "summary": "Team X released model X and independent coverage analyses it.",
+        "claims": ["Team X released model X with open weights."],
         "citations": [
             {"entry_id": 101, "quote": "pesos abiertos"},
             {"entry_id": "102", "quote": None},
         ],
         "pub_type": "release",
         "official": True,
-        "uncertainties": ["El precio y la licencia no constan en las entradas."],
+        "uncertainties": ["The price and the license are not stated in the entries."],
     }
     story.update(overrides)
     return story
@@ -114,7 +114,7 @@ async def test_a_valid_answer_becomes_a_digest_with_authoritative_citations() ->
     assert digest.period_end == "2026-11-21T09:30:00+00:00"
     assert digest.stories[0].pub_type == "release"
     assert digest.stories[0].official is True
-    assert digest.stories[0].uncertainties == ["El precio y la licencia no constan en las entradas."]
+    assert digest.stories[0].uncertainties == ["The price and the license are not stated in the entries."]
     system = payloads[0]["messages"][0]["content"]
     assert '"official": true|false|null' in system
     assert '"uncertainties"' in system
@@ -212,7 +212,7 @@ async def test_malformed_json_is_repaired_once() -> None:
 
 async def test_malformed_json_that_survives_the_repair_raises() -> None:
     """Two broken answers are a generation error, not a partial digest."""
-    transport, requests, _ = _transport([_completion("no json"), _completion("sigue sin ser json")])
+    transport, requests, _ = _transport([_completion("no json"), _completion("still not json")])
     generator = OpenAIReportGenerator(_settings(), transport)
 
     with pytest.raises(ReportGenerationError, match="valid JSON"):
@@ -223,7 +223,7 @@ async def test_malformed_json_that_survives_the_repair_raises() -> None:
 
 async def test_a_non_empty_selection_without_stories_is_an_error() -> None:
     """The no-news answer is only valid for an empty selection."""
-    transport, _, _ = _transport([_completion({"title": "Sin novedades", "summary": "Nada", "stories": []})])
+    transport, _, _ = _transport([_completion({"title": "No news", "summary": "Nothing", "stories": []})])
     generator = OpenAIReportGenerator(_settings(), transport)
 
     with pytest.raises(ReportGenerationError, match="no stories"):
@@ -255,8 +255,8 @@ async def test_the_prompt_carries_only_the_selection_and_respects_the_budget() -
     assert {int(found) for found in re.findall(r"entry_id=(\d+)", prompt)} <= {entry["entry_id"] for entry in entries}
     assert f"entry_id={newest}\n" in prompt
     assert "entry_id=1\n" not in prompt
-    assert "Se omitieron" in prompt
-    assert "Desde el último informe: 2026-11-01T00:00:00Z" in prompt
+    assert "older entries were omitted" in prompt
+    assert "Since the last report: 2026-11-01T00:00:00Z" in prompt
     assert digest.stories[0].citations[0].entry_id == str(newest)
 
 
@@ -270,7 +270,7 @@ async def test_an_empty_selection_returns_no_news_without_a_provider_call() -> N
 
     digest = await generator.generate([], {"feed_id": 3})
 
-    assert digest.title == "Sin novedades"
+    assert digest.title == "No news"
     assert digest.stories == []
     assert digest.filters == {"feed_id": 3}
 
@@ -299,7 +299,7 @@ def test_validate_citations_checks_identifiers_and_claims() -> None:
             DigestStory(
                 title="El modelo X",
                 summary="Resumen",
-                claims=["El equipo X publicó el modelo X."],
+                claims=["Team X released model X."],
                 citations=[Citation(entry_id="101", entry_url="https://example.test/x", title="El modelo X")],
             )
         ],
@@ -312,3 +312,10 @@ def test_validate_citations_checks_identifiers_and_claims() -> None:
     digest.stories[0].citations[0].entry_id = "101"
     digest.stories[0].claims = []
     assert generator.validate_citations(digest, ENTRIES) is False
+
+
+def test_the_system_prompt_asks_for_english_with_attribution() -> None:
+    from app.adapters.llm.openai_report import SYSTEM_PROMPT
+
+    assert "clear English" in SYSTEM_PROMPT and '"according to ..."' in SYSTEM_PROMPT
+    assert "español" not in SYSTEM_PROMPT

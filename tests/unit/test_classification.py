@@ -71,7 +71,7 @@ def _store(session: Session, entry_id: int, review_needed: bool, created_at: dat
     session.add(
         EntryClassification(
             entry_id=entry_id,
-            category="Tecnología y software",
+            category="Technology and software",
             categories=[],
             tags=[],
             pub_type="news",
@@ -100,7 +100,7 @@ def test_classification_is_stored_with_its_mentions(session: Session, wire: Call
     assert body["data"]["entry_id"] == 10
     assert body["data"]["source"] == "auto"
     assert body["data"]["model"] == "classifier-model"
-    assert body["data"]["category"] == "Tecnología y software"
+    assert body["data"]["category"] == "Technology and software"
     assert body["data"]["is_official"] is True
     assert body["models"][0]["name"] == "Modelo X"
     assert body["models"][0]["change_type"] == "new_model"
@@ -149,17 +149,17 @@ def test_patch_marks_the_row_as_user_and_keeps_the_automatic_values(session: Ses
 
     response = client.patch(
         "/api/v1/entries/10/classification",
-        json={"category": "Ciencia y espacio", "tags": ["astronomía"]},
+        json={"category": "Science and space", "tags": ["astronomy"]},
     )
 
     assert response.status_code == 200
     data = response.json()["data"]
     assert data["source"] == "user"
-    assert data["category"] == "Ciencia y espacio"
-    assert data["tags"] == ["astronomía"]
-    assert data["categories"] == ["Tecnología y software", "IA y modelos"]
-    assert "Valores automáticos originales" in data["rationale"]
-    assert "Tecnología y software" in data["rationale"]
+    assert data["category"] == "Science and space"
+    assert data["tags"] == ["astronomy"]
+    assert data["categories"] == ["Technology and software", "AI and models"]
+    assert "Original automatic values" in data["rationale"]
+    assert "Technology and software" in data["rationale"]
     assert client.patch("/api/v1/entries/10/classification", json={}).status_code == 422
     assert client.patch("/api/v1/entries/10/classification", json={"category": None}).status_code == 422
 
@@ -168,14 +168,14 @@ def test_a_second_classification_does_not_overwrite_a_correction(session: Sessio
     """A corrected row is returned unchanged, and the reader and model are not called."""
     reader, classifier = wire()
     _classify()
-    client.patch("/api/v1/entries/10/classification", json={"category": "Ciencia y espacio"})
+    client.patch("/api/v1/entries/10/classification", json={"category": "Science and space"})
     calls = len(classifier.calls)
 
     response = _classify()
 
     assert response.status_code == 201
     body = response.json()
-    assert body["data"]["category"] == "Ciencia y espacio"
+    assert body["data"]["category"] == "Science and space"
     assert body["data"]["source"] == "user"
     assert body["notice"]
     assert len(classifier.calls) == calls

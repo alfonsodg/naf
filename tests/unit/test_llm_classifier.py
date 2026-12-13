@@ -22,15 +22,15 @@ ENTRY: dict[str, Any] = {
 }
 
 ANSWER: dict[str, Any] = {
-    "category": "Tecnología y software",
-    "categories": ["Tecnología y software", "IA y modelos"],
+    "category": "Technology and software",
+    "categories": ["Technology and software", "AI and models"],
     "tags": ["modelos", "lanzamiento"],
     "pub_type": "announcement",
     "is_official": True,
     "confidence": 0.9,
     "uncertainty": False,
     "review_needed": False,
-    "rationale": "La entrada anuncia un lanzamiento en el canal del creador.",
+    "rationale": "The entry announces a release on the creator channel.",
     "models": [
         {
             "name": "Modelo X",
@@ -83,8 +83,8 @@ async def test_a_valid_answer_becomes_a_classification_with_literal_evidence() -
 
     result = await classifier.classify(ENTRY)
 
-    assert result.category == "Tecnología y software"
-    assert result.categories == ["Tecnología y software", "IA y modelos"]
+    assert result.category == "Technology and software"
+    assert result.categories == ["Technology and software", "AI and models"]
     assert result.is_official is True
     assert result.confidence == 0.9
     assert result.models[0].name == "Modelo X"
@@ -118,14 +118,14 @@ async def test_an_invalid_answer_is_repaired_once() -> None:
 
     assert len(payloads) == 2
     repair = payloads[1]["messages"][1]["content"]
-    assert "no es un JSON válido" in repair
-    assert "Clasifica esta entrada" in repair
-    assert result.category == "Tecnología y software"
+    assert "is not valid JSON" in repair
+    assert "Classify this entry" in repair
+    assert result.category == "Technology and software"
 
 
 async def test_two_invalid_answers_raise_a_classification_error() -> None:
     """A second invalid answer is refused instead of inventing a classification."""
-    transport, payloads = _transport([_completion("no json"), _completion("sigue sin ser json")])
+    transport, payloads = _transport([_completion("no json"), _completion("still not json")])
     classifier = LLMClassifier(_settings(), transport)
 
     with pytest.raises(ClassificationError, match="valid answer"):
@@ -157,10 +157,17 @@ async def test_an_answer_without_models_is_valid() -> None:
 
 async def test_classify_batch_preserves_the_input_order() -> None:
     """The batch path classifies one entry at a time and keeps their order."""
-    transport, payloads = _transport([_completion(ANSWER), _completion({**ANSWER, "category": "Ciencia y espacio"})])
+    transport, payloads = _transport([_completion(ANSWER), _completion({**ANSWER, "category": "Science and space"})])
     classifier = LLMClassifier(_settings(), transport)
 
     results = await classifier.classify_batch([ENTRY, ENTRY])
 
     assert len(payloads) == 2
-    assert [result.category for result in results] == ["Tecnología y software", "Ciencia y espacio"]
+    assert [result.category for result in results] == ["Technology and software", "Science and space"]
+
+
+def test_the_classifier_prompt_asks_for_english_suggestions() -> None:
+    from app.adapters.llm.classifier import SYSTEM_PROMPT
+
+    assert "clear English names" in SYSTEM_PROMPT
+    assert "español" not in SYSTEM_PROMPT

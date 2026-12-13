@@ -83,7 +83,7 @@ def test_the_form_starts_a_task_that_ends_on_the_report(session: Session, wire: 
 def test_a_failed_generation_is_explained_without_the_provider_detail(
     session: Session, wire: Callable[..., Any]
 ) -> None:
-    """The task page states the failure in Spanish and keeps the secret out."""
+    """The task page states the failure in English and keeps the secret out."""
     generator = FakeGenerator()
     generator.error = ReportGenerationError("provider rejected key sk-secret")
     wire(generator=generator)
@@ -93,7 +93,7 @@ def test_a_failed_generation_is_explained_without_the_provider_detail(
 
     assert _task(session).status == "failed"
     assert page.status_code == 200
-    assert "No se pudo generar el informe" in page.text and "sk-secret" not in page.text
+    assert "The report could not be generated" in page.text and "sk-secret" not in page.text
     assert 'href="/"' in page.text
 
 
@@ -153,7 +153,7 @@ def test_a_failed_audio_keeps_the_text_and_offers_a_retry(session: Session, wire
     page = client.get(client.post(f"/ui/reports/{digest.id}/audio").headers["location"])
 
     assert _task(session).status == "failed"
-    assert "No se pudo generar el audio" in page.text
+    assert "The audio could not be generated" in page.text
     assert f'href="/reports/{digest.id}"' in page.text
 
 
@@ -170,7 +170,7 @@ def test_a_restart_fails_the_unfinished_tasks(session: Session) -> None:
 
     session.expire_all()
     assert store.get(queued.id).status == "failed" and store.get(running.id).status == "failed"
-    assert "reinicio" in (store.get(running.id).error or "")
+    assert "restart" in (store.get(running.id).error or "")
     assert store.get(finished.id).status == "done"
 
 
