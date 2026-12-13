@@ -229,11 +229,12 @@ it, because the container never receives the variable.
 | `NAF_REPORT_MAX_ENTRIES` | `40` | Largest selection sent to the model; bounds the per-report cost |
 | `NAF_REPORT_DEFAULT_DAYS` | `7` | Window used when a request names neither a period nor `since_last` |
 | `NAF_TTS_MODEL_PATH` | `/models/kokoro-v1.0.onnx` | Kokoro ONNX model; empty disables the audio routes with `503` |
-| `NAF_TTS_VOICES_PATH` | `/models/voices-v1.0.bin` | Voice bank; Spanish voices such as `ef_dora` live here |
-| `NAF_TTS_VOICE` | `ef_dora` | Spanish voice used for synthesis |
+| `NAF_TTS_VOICES_PATH` | `/models/voices-v1.0.bin` | Voice bank; voices such as `af_heart` live here |
+| `NAF_TTS_VOICE` | `af_heart` | English voice used for synthesis |
+| `NAF_TTS_LANGUAGE` | `en-US` | Language tag; mapped to the phonemizer tag `en-us` |
 | `NAF_TTS_SPEED` | `1.0` | Speech rate multiplier |
 | `NAF_TTS_SEGMENT_PAUSE_MS` | `500` | Silence between two spoken segments; `0` joins them |
-| `NAF_TTS_PRONUNCIATION_FILE` | empty | JSON object of written term to spoken form; the transcript keeps the written text and the asset version records `+dict.<tag>` |
+| `NAF_TTS_PRONUNCIATION_FILE` | empty | Optional, empty by default. JSON object of written term to spoken form; the transcript keeps the written text and the asset version records `+dict.<tag>` |
 | `NAF_MODELS_DIR` | `/opt/naf/models` | Host directory mounted read-only at `/models` |
 | `NAF_DISPLAY_TIMEZONE` | `UTC` | Zone the interface prints; the API keeps UTC |
 | `NAF_MARK_READ_ON_VIEW` | `true` | Mark an entry read when its page is opened |

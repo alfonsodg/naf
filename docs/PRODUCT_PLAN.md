@@ -11,10 +11,10 @@
 
 **Status:** functional and technical proposal handed to a development agent
 **Date:** 2026-10-18
-**Product language:** Spanish
+**Product language:** English
 **License:** Apache-2.0 (approved; see `LICENSE`)
 **Goal:** build a general-purpose categorized feed reader that collects entries
-from integrated sources and can generate reports in Spanish, as text and audio,
+from integrated sources and can generate reports in English, as text and audio,
 when the user requests them.
 
 ## 1. Executive summary
@@ -50,7 +50,7 @@ announcements from commentary and from updates to existing releases.
 ### Initial user
 
 A person who integrates feeds across several topics, organizes them, and wants to
-read them in one place or request a Spanish report to listen to and open the
+read them in one place or request an English report to listen to and open the
 sources. AI/models is an initial use case, not an exclusive one. Design first for
 a single individual user; do not assume multi-user accounts or public publishing.
 
@@ -72,9 +72,9 @@ Capabilities and licenses must be re-verified before adopting a dependency.
 
 | Project | What it solves today | Overlap and gap for this product | Initial assessment |
 | --- | --- | --- | --- |
-| [AI Summary Podcast](https://github.com/applab-nl/ai-summary-podcast) | Integrated pipeline: RSS/web, LLM summarization, deduplication, composition, TTS, dashboard, history, and an RSS feed of episodes with links. | A close precedent for the spoken newsletter, but not for the general reader or for verifying official announcements. It does not certify Spanish quality. | Functional reference; CC BY-NC 4.0 is incompatible with the target open source license. |
+| [AI Summary Podcast](https://github.com/applab-nl/ai-summary-podcast) | Integrated pipeline: RSS/web, LLM summarization, deduplication, composition, TTS, dashboard, history, and an RSS feed of episodes with links. | A close precedent for the spoken newsletter, but not for the general reader or for verifying official announcements. It does not certify English quality. | Functional reference; CC BY-NC 4.0 is incompatible with the target open source license. |
 | [Daily Digest](https://github.com/MarcelloMorettoni/daily-digest) | Newsletter configurable by category and RSS/YouTube sources, local Ollama, local Piper, interface, history, and scheduling. | Very close in experience and useful as a local execution reference; its README presents it as a daily newsletter, not as an auditable record of official announcements or a full Feedly-style reader. | Design/prototype reference, not a production base without review: the observed page shows a single commit and exposes no license in the repository listing. Do not assume reuse rights. |
-| [Podcastfy](https://github.com/souzatharsis/podcastfy) | Python library/API that turns sets of sources into multilingual audio conversations and allows customizing script/style. Declares Apache 2.0. | Covers conversational generation; it is not a persistent reader, category/read manager, or history of all entries. | Candidate as the audio report engine, not as a complete application; validate technical Spanish. |
+| [Podcastfy](https://github.com/souzatharsis/podcastfy) | Python library/API that turns sets of sources into multilingual audio conversations and allows customizing script/style. Declares Apache 2.0. | Covers conversational generation; it is not a persistent reader, category/read manager, or history of all entries. | Candidate as the audio report engine, not as a complete application; validate technical English. |
 | [Miniflux](https://github.com/miniflux/v2) | Mature RSS/Atom/JSON Feed reader with categories, search, read state, REST API, and PostgreSQL; Apache 2.0. | Covers the base of a categorized reader and can avoid rebuilding polling, reading, organization, and search from scratch. It provides no audio reports and no specialized model category. | Preferred candidate for the reader base; validate the API and whether its UI is reused or a complementary interface is built. |
 | [FreshRSS](https://github.com/FreshRSS/FreshRSS) | Self-hosted, multi-user aggregator with an API, WebSub, and basic XPath extraction for sites without feeds; AGPL-3.0. | A general reader alternative, but it solves neither audio reports nor editorial analysis. | An option if WebSub/extraction are decisive; review AGPL obligations before distributing an integration or modifications. |
 | [RSSHub](https://github.com/DIYgod/RSSHub) | Generates RSS feeds from maintained routes for various sites and services. | Can cover sources without native RSS; it is discovery/normalization infrastructure, not a reader, classifier, or audio generator. Coverage depends on the specific route and can break if the site changes. | Use only as an optional self-hosted adapter and only after reviewing/measuring each route. Prioritize native official sources and APIs; never treat the output of a community route as confirmation from the creator. |
@@ -109,7 +109,7 @@ Capabilities and licenses must be re-verified before adopting a dependency.
   dependencies of the open source core.
 - **Immediate rejection criteria:** license incompatible with the intended use;
   inability to run locally/isolated as required; lack of source traceability;
-  unacceptable technical Spanish; an integration that forces exposing
+  unacceptable technical English; an integration that forces exposing
   data/credentials without approval.
 
 ## 3. MVP scope
@@ -137,9 +137,9 @@ Capabilities and licenses must be re-verified before adopting a dependency.
   evidence.
 - Reuse the reader services for RSS tasks behind one NAF interface that reads,
   manages sources, requests reports, plays audio, and browses history (decision 11).
-- Spanish script with links and attribution to sources. For AI, official
+- English script with links and attribution to sources. For AI, official
   announcement, research, and third-party analysis are distinguished.
-- Spanish audio synthesis by blocks, player, and file download; transcript
+- English audio synthesis by blocks, player, and file download; transcript
   synchronized with or attached to the audio.
 - Report history and the ability to replay them without regenerating the audio.
 - Ingestion error log and bounded retries.
@@ -278,7 +278,7 @@ Registered sources
   -> search and reading of the full catalog
   -> user request (full feed or period + categories + preferences)
   -> entry selection by filters/cursor
-  -> Spanish script with links to sources
+  -> English script with links to sources
   -> optional specialized enrichment for AI/models
   -> citation/claim validation
   -> TTS synthesis by segments
@@ -315,7 +315,7 @@ complexity. Separate internal interfaces so workers can be extracted later.
    synthesis with structured output and schema validation. The model is not a
    source of truth.
 7. **TTS layer:** interchangeable adapter, segmentation, audio join, metadata,
-   and duration. Do not pin a provider/voice before a reproducible Spanish
+   and duration. Do not pin a provider/voice before a reproducible English
    comparison.
 8. **Observability:** structured logs, failure/duration metrics, and traceability
    by `source_id`, `ingestion_run_id`, and `digest_id`; never log keys or
@@ -336,7 +336,7 @@ complexity. Separate internal interfaces so workers can be extracted later.
 - **Persistence:** PostgreSQL for domain data. If Miniflux is adopted, its internal
   database is owned by Miniflux; do not access its tables directly. Document both
   databases and their backups before integration.
-- **Audio:** integrate Podcastfy as the Python adapter for conversational Spanish
+- **Audio:** integrate Podcastfy as the Python adapter for conversational English
   script, subject to a test of technical quality, privacy, API, and dependencies.
   Do not re-implement that stage if it meets the requirements. Keep direct TTS by
   segments only as a fallback for a demonstrated shortcoming. Podcastfy does not
@@ -346,7 +346,7 @@ complexity. Separate internal interfaces so workers can be extracted later.
   microservices.
 - Evaluate the options of the existing study referenced by the source material; do
   not pin voice/provider until measuring pronunciation of model names, acronyms,
-  figures, and anglicisms in Spanish. That study is not part of this repository.
+  figures, and foreign-origin terms in English. That study is not part of this repository.
 
 This stack is a recommendation for estimation, not an authorization to deploy or
 to install services locally. The new project must decide its environment and
@@ -400,7 +400,7 @@ preserve enough history to audit reports already generated.
    reject or flag unsupported segments.
 7. Synthesize by segments (introduction, story, transition, closing) to retry only
    the failed segment. Add pauses and pronunciation of technical names through an
-   editable dictionary.
+   optional dictionary (empty by default).
 8. Store text, references, and audio as an immutable edition; regenerate only
    through explicit action and store the new version.
 9. If the text exceeds the TTS provider limits, segment it without truncating or
@@ -468,7 +468,7 @@ able to operate with its own pipeline.
   audio that is needed. Review copyright, terms, and privacy before extensive
   extraction or external delivery.
 - Measure per report: estimated/actual LLM and TTS cost, generation duration, valid
-  citation rate, failures per source, audio size, and Spanish quality.
+  citation rate, failures per source, audio size, and English quality.
 - Main risk: announcements without RSS or with dynamic content; mitigation:
   controlled adapters, change detection, manual fallback, and a source health
   monitor.
@@ -512,15 +512,15 @@ implements the application.
   different categories with Miniflux and validate that the user keeps access to all
   entries, order, available content, search, reading/favorites, and categories. Test
   reports with multi-category selection and a specific AI/models report. Evaluate
-  Podcastfy with samples from different categories and technical Spanish. Use RSSHub
+  Podcastfy with samples from different categories and technical English. Use RSSHub
   only for official feeds not available natively. Run tests in the approved
   repository/branch; do not create a project copy.
-- Review licenses, attribution notices, dependencies, security, privacy, Spanish
+- Review licenses, attribution notices, dependencies, security, privacy, English
   quality, and operations. Exclude AI Summary Podcast's CC BY-NC code and Daily
   Digest's unclearly licensed code; keep them as references.
 - Record reproducible evidence. By default reuse Miniflux + Podcastfy; replace one
   only if a test proves it fails a requirement.
-- Review the available stack and the current Spanish TTS document.
+- Review the available stack and the current English TTS document.
 - Create an approved issue with scope and criteria before modifying code.
 
 **Output:** OSS compatibility matrix, integration evidence, product and dependency
@@ -576,11 +576,11 @@ original entries remain available even if the LLM fails.
 - Citation validation, no-news handling, and report/history view.
 - Tests for non-repetition, conflicts, dates, and attribution.
 
-**Output:** auditable Spanish summary in text.
+**Output:** auditable English summary in text.
 
 ### Phase 5 — Audio
 
-- Compare Spanish TTS with a common script: intelligibility of technical names,
+- Compare English TTS with a common script: intelligibility of technical names,
   accents, numbers, acronyms, latency, cost, license/terms, and the possibility of
   local operation.
 - Choose provider/voice after a documented test; do not include voice cloning in the
@@ -639,7 +639,7 @@ week of observation. Minimum metrics:
 - rate of duplicate/repeated stories across reports;
 - rate of reports and audio generated without failure;
 - p50/p95 latency and cost per report in text and audio;
-- human assessment of Spanish content, pronunciation, and usefulness;
+- human assessment of English content, pronunciation, and usefulness;
 - actual duration against the duration chosen by the user.
 
 ### Pilot acceptance conditions
@@ -657,7 +657,7 @@ week of observation. Minimum metrics:
 
 ## 17. Approved decisions
 
-The owner approved decisions 1 to 10 on 2026-10-18 and decision 11 on 2026-12-06. They are recorded here
+The owner approved decisions 1 to 10 on 2026-10-18, decision 11 on 2026-12-06, and decision 12 on 2026-12-13. They are recorded here
 because the plan requires the decisions to live in the startup issue or a
 document; issue #2 carries the same record. Values are binding for the MVP and
 may only change through an explicit new decision.
@@ -668,13 +668,14 @@ may only change through an explicit new decision.
 | 2 | Usage model | Single private user. No multi-user accounts, roles, or public publishing. |
 | 3 | Initial interface | Web only. The REST API leaves room for a mobile or CLI client later. |
 | 4 | Categories, feeds, frequency | Six general categories plus a separate AI/models collection; RSS/Atom every 15–30 min, repository activity every 30–60 min, honouring `Cache-Control`/`ETag`/`Last-Modified` and published robots policies |
-| 5 | Report duration, style, timezone | 5–8 minutes as a flexible target; conversational Spanish with explicit citations; UTC for storage, local timezone for display |
-| 6 | TTS modality, cost, privacy | Local or remote selected by configuration, local preferred for privacy; per-report cost limit; configurable Spanish voice; **no voice cloning** |
+| 5 | Report duration, style, timezone | 5–8 minutes as a flexible target; conversational English with explicit citations; UTC for storage, local timezone for display |
+| 6 | TTS modality, cost, privacy | Local or remote selected by configuration, local preferred for privacy; per-report cost limit; configurable English voice; **no voice cloning** |
 | 7 | Environment and audio storage | Local PostgreSQL and a local Miniflux container for development; `storage/audio/` on the filesystem behind a storage port that allows S3-compatible backends later |
 | 8 | Retention | Keep metadata and URLs; avoid full-body copies by default; immutable report and audio editions with configurable cleanup. Window: 90 days after an entry is read (180 for unread entries), cleanup every 24 h. Per cited story NAF keeps the entry id, URL, title, and author it already stores; it never mirrors full bodies |
 | 9 | Feedly API | Not a dependency of the MVP. Optional future integration only. |
 | 10 | Automatic delivery | Explicit user request only. No email, Telegram, push, or per-user RSS in the MVP. |
 | 11 | Single frontend (2026-12-06) | The product is past the MVP. NAF is the only interface: reading, starring, feed management, reports, and audio. Miniflux stays as the internal feed engine, reached only through its API and never published. Supersedes the "reuse the Miniflux UI" part of component 1. |
+| 12 | English only (2026-12-13, owner decision, #72) | The product is English only: UI, reports, audio, and Alexa. There is no i18n catalog. Supersedes Spanish as the product language in decisions 5 and 6. Editions stored before the change stay Spanish. |
 
 Consequences worth stating, because they constrain later work:
 
