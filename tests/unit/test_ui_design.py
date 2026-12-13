@@ -128,9 +128,9 @@ def test_the_layout_links_every_stylesheet_and_no_remote_asset() -> None:
 @pytest.mark.parametrize(
     ("pub_type", "kind", "label"),
     [
-        ("release", "release", "Lanzamiento"),
-        ("announcement", "release", "Anuncio"),
-        ("news", "news", "Noticia"),
+        ("release", "release", "Release"),
+        ("announcement", "release", "Announcement"),
+        ("news", "news", "News"),
         ("research", "research", "Research"),
         ("Opinion", "analysis", "Opinion"),
         ("analysis", "analysis", "Analysis"),

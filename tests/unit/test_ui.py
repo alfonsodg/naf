@@ -156,7 +156,7 @@ def test_the_report_renders_stories_citations_and_the_synced_player(
     assert "Fuente uno" in response.text
     assert "Official" in response.text
     assert "Third party" in response.text
-    assert response.text.count("Incertidumbres") == 1
+    assert response.text.count("Uncertainties") == 1
     assert "No consta la fecha exacta del anuncio." in response.text
     assert '<audio id="report-audio"' in response.text
     assert 'id="audio-segments"' in response.text

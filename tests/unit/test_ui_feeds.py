@@ -46,7 +46,7 @@ def test_the_sources_page_offers_every_action(session: Session, reader: ReadingR
         'action="/ui/feeds/1/refresh"',
         'action="/ui/feeds/1/pause"',
         'href="/sources/1/delete"',
-        ">Reanudar<",
+        ">Resume<",
         ">Pause<",
     ):
         assert marker in body
