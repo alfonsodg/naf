@@ -54,7 +54,7 @@ ERRORS = {
     "tts-config": "Speech synthesis is not configured in this deployment.",
     "not-ready": "Only a ready report can be turned into audio.",
 }
-READER_ERROR = "Could not reach the feed reader. Check that Miniflux is available."
+READER_ERROR = "The feed reader could not be queried. Check that the reading engine is available."
 CLASSIFICATION_ERROR = (
     "Could not complete the classification of new entries: the model provider did not answer. "
     "Entries already classified were kept and you can try again."

@@ -8,7 +8,7 @@ from starlette.datastructures import QueryParams
 
 from app.services.reading import EntryQuery, safe_content
 
-READER_ERROR = "Could not reach the feed reader. Check that the reading engine is available."
+READER_ERROR = "The feed reader could not be queried. Check that the reading engine is available."
 READING_NOTICES = {"all-read": "The entries were marked as read."}
 SOURCE_NOTICES = {
     "refreshed": "The reading engine was asked to check the source now.",

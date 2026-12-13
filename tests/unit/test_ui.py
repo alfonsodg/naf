@@ -131,7 +131,7 @@ def test_a_generation_error_re_renders_the_form(session: Session, wire: Callable
     response = client.post("/ui/reports", data=report_form())
 
     assert response.status_code == 200
-    assert "No se pudo generar el informe" in response.text
+    assert "The report could not be generated. Try again later." in response.text
     assert "sk-secret" not in response.text
     assert 'href="/"' in response.text
 
@@ -225,8 +225,9 @@ def test_a_tts_error_keeps_the_text_and_offers_a_retry(session: Session, wire: C
     response = client.post(f"/ui/reports/{digest.id}/audio")
 
     assert response.status_code == 200
-    assert "No se pudo generar el audio" in response.text
-    assert "sigue disponible" in response.text
+    assert (
+        "The audio could not be generated. The text report is still available and you can try again." in response.text
+    )
     assert f'href="/reports/{digest.id}"' in response.text
     session.refresh(digest)
     assert digest.has_audio is False
@@ -300,7 +301,7 @@ def test_a_reader_failure_renders_a_message(session: Session, wire: Callable[...
     response = client.get("/sources")
 
     assert response.status_code == 502
-    assert "Could not reach the feed reader" in response.text
+    assert "The feed reader could not be queried. Check that the reading engine is available." in response.text
     assert "Try again" in response.text
     assert "dial miniflux failed" not in response.text
     assert "Traceback" not in response.text
