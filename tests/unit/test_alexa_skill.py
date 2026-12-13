@@ -141,7 +141,7 @@ def test_a_ready_report_without_audio_starts_its_synthesis(session: Session, wir
 
     task = session.execute(select(BackgroundTask)).scalars().one()
     assert task.kind == "audio" and task.report_id == digest.id
-    assert "preparando" in reply["outputSpeech"]["text"] and "directives" not in reply
+    assert "preparing it" in reply["outputSpeech"]["text"] and "directives" not in reply
 
 
 def test_no_report_yet_is_said_plainly(session: Session, wire: Callable[..., Any]) -> None:
