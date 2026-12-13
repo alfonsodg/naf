@@ -18,8 +18,8 @@ def reader(monkeypatch: pytest.MonkeyPatch) -> ReadingReader:
     """Serve the reading pages from the in-memory reader."""
     double = ReadingReader(
         [
-            raw_entry(1, title="Primera novedad"),
-            raw_entry(2, title="Ya leída", status="read", starred=True),
+            raw_entry(1, title="First news item"),
+            raw_entry(2, title="Already read", status="read", starred=True),
             raw_entry(
                 3,
                 title="Con adjunto",
@@ -38,7 +38,7 @@ def test_the_list_shows_unread_entries_by_default(session: Session, reader: Read
     body = client.get("/read").text
 
     assert reader.calls[0][1]["read"] is False
-    assert "Primera novedad" in body and "Ya leída" not in body
+    assert "First news item" in body and "Already read" not in body
     assert 'href="/read/1"' in body
 
 

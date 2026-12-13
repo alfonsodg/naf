@@ -13,7 +13,7 @@ from app.routers import ui, ui_feeds
 
 client = TestClient(app, follow_redirects=False)
 OPML = """<?xml version="1.0"?><opml version="2.0"><body>
-<outline text="Tecnología"><outline type="rss" text="Uno" xmlUrl="https://uno.test/rss"/></outline>
+<outline text="Technology"><outline type="rss" text="One" xmlUrl="https://one.test/rss"/></outline>
 </body></opml>"""
 
 
@@ -75,7 +75,7 @@ def test_a_pasted_list_and_an_opml_file_are_both_imported(
     client.post("/ui/feeds/intake", files={"opml": ("subs.opml", OPML, "text/xml")})
 
     assert [candidate.url for candidate in intake.batches[0]] == ["https://a.test/rss", "https://b.test/rss"]
-    assert [candidate.url for candidate in intake.batches[1]] == ["https://uno.test/rss"]
+    assert [candidate.url for candidate in intake.batches[1]] == ["https://one.test/rss"]
 
 
 def test_an_empty_import_is_refused(session: Session, reader: ReadingReader, intake: RecordingIntake) -> None:  # noqa: F811

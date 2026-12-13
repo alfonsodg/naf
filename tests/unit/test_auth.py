@@ -18,7 +18,7 @@ from app.services.auth import LoginThrottle, UserStore, hash_password, setup_cod
 
 BASE = "https://testserver"
 ORIGIN = {"Origin": BASE}
-PASSWORD = "una-clave-larga-del-dueño"
+PASSWORD = "a-long-owner-passphrase"
 
 
 @pytest.fixture

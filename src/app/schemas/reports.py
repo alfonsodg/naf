@@ -142,7 +142,7 @@ class ReportSummary(BaseModel):
 
     report_id: int = Field(validation_alias="id", description="Identifier the edition is stored under")
     status: ReportStatus = Field(description="draft, ready, no_news, or failed")
-    title: str = Field(description="Title of the edition; Sin novedades when nothing was published")
+    title: str = Field(description="Title of the edition; 'No news' when nothing was published")
     summary: str | None = Field(default=None, description="English summary of the period")
     period_start: datetime | None = Field(default=None, description="Start of the period, in UTC")
     period_end: datetime | None = Field(default=None, description="End of the period, in UTC")

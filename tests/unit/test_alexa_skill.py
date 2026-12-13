@@ -127,7 +127,7 @@ def test_the_latest_report_plays_through_a_signed_link(session: Session, wire: C
     assert play["type"] == "AudioPlayer.Play" and play["playBehavior"] == "REPLACE_ALL"
     assert link.scheme == "https" and link.path == f"/alexa/audio/{digest.id}.mp3"
     assert stream["token"] == f"report-{digest.id}" and stream["offsetInMilliseconds"] == 0
-    assert "Radar semanal" in reply["outputSpeech"]["text"] and reply["shouldEndSession"] is True
+    assert "Weekly Radar" in reply["outputSpeech"]["text"] and reply["shouldEndSession"] is True
     query = parse_qs(link.query)
     assert query["sig"] and query["exp"]
 

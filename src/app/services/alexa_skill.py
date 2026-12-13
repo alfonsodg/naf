@@ -107,9 +107,9 @@ class AlexaSkill:
 
     def intent(self, name: str, player: dict[str, Any]) -> dict[str, Any]:
         """Answer one intent."""
-        if name == "UltimoInformeIntent":
+        if name == "LatestReportIntent":
             return self.latest()
-        if name == "NuevoInformeIntent":
+        if name == "NewReportIntent":
             self.start_report()
             return reply(NEW_REPORT)
         if name in STOP_INTENTS:

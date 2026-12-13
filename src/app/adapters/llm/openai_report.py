@@ -209,7 +209,9 @@ class OpenAIReportGenerator(ReportGenerator):
                 violations.append(f"Story {position} has no citation.")
             for citation in story.citations:
                 if citation.entry_id not in known:
-                    violations.append(f"La historia {position} cita entry_id={citation.entry_id}, ausente de la lista.")
+                    violations.append(
+                        f"Story {position} cites entry_id={citation.entry_id}, which is not in the entry list."
+                    )
         return violations
 
 

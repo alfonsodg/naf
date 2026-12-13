@@ -64,7 +64,7 @@
           "samples": []
         },
         {
-          "name": "UltimoInformeIntent",
+          "name": "LatestReportIntent",
           "slots": [],
           "samples": [
             "play the latest report",
@@ -80,7 +80,7 @@
           ]
         },
         {
-          "name": "NuevoInformeIntent",
+          "name": "NewReportIntent",
           "slots": [],
           "samples": [
             "prepare a new report",

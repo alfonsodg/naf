@@ -46,7 +46,7 @@ def _entry(entry_id: int, published: str) -> dict[str, Any]:
     return {
         "entry_id": entry_id,
         "url": f"https://example.test/{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "published_at": published,
         "feed_id": 1,
         "feed_title": "Alpha",
@@ -93,17 +93,17 @@ class _FakeGenerator:
             raise self.error
         first = entries[0]
         story = DigestStory(
-            title="Historia del periodo",
-            summary="Resumen en español con atribución.",
-            claims=["La entrada publica una novedad."],
+            title="Story of the period",
+            summary="Summary with attribution.",
+            claims=["The entry announces news."],
             citations=[Citation(entry_id=str(first["entry_id"]), entry_url=first["url"], title=first["title"])],
             pub_type="news",
             official=True,
-            uncertainties=["El alcance no consta en las entradas."],
+            uncertainties=["The entries do not state the scope."],
         )
         return GeneratedDigest(
-            title="Radar semanal",
-            summary="Resumen del periodo seleccionado.",
+            title="Weekly Radar",
+            summary="Summary of the selected period.",
             period_start="2026-11-18T00:00:00+00:00",
             period_end="2026-11-24T00:00:00+00:00",
             filters=filters,
@@ -168,7 +168,7 @@ def test_a_report_is_served_and_stored_with_its_stories(session: Session, wire: 
     assert response.status_code == 201
     body = response.json()["data"]
     assert body["status"] == "ready"
-    assert body["title"] == "Radar semanal"
+    assert body["title"] == "Weekly Radar"
     assert body["entry_ids"] == [2, 1]
     assert body["cursor"] == "2026-11-23T09:00:00+00:00"
     assert body["version"] == "1.0"
@@ -186,13 +186,13 @@ def test_a_report_is_served_and_stored_with_its_stories(session: Session, wire: 
     assert [entry["entry_id"] for entry in generator.calls[0]["entries"]] == [2, 1]
 
     detail = client.get(f"/api/v1/reports/{body['report_id']}").json()["data"]
-    assert detail["stories"][0]["claims"] == ["La entrada publica una novedad."]
+    assert detail["stories"][0]["claims"] == ["The entry announces news."]
     assert detail["stories"][0]["citations"][0]["entry_id"] == "2"
     assert detail["stories"][0]["official"] is True
-    assert detail["stories"][0]["uncertainties"] == ["El alcance no consta en las entradas."]
+    assert detail["stories"][0]["uncertainties"] == ["The entries do not state the scope."]
     stored_story = _stored(session).stories[0]
     assert stored_story.official is True
-    assert stored_story.uncertainties == ["El alcance no consta en las entradas."]
+    assert stored_story.uncertainties == ["The entries do not state the scope."]
     assert len(_stored(session).stories) == 1
 
 
@@ -201,7 +201,7 @@ def test_a_raw_reader_entry_is_projected_before_the_generator(session: Session, 
     raw = {
         "id": 77,
         "url": "https://beta.test/77",
-        "title": "Entrada cruda",
+        "title": "Raw entry",
         "published_at": "2026-11-23T09:00:00Z",
         "feed": {"id": 2, "title": "Beta", "feed_url": "https://beta.test/rss", "site_url": "https://beta.test"},
     }

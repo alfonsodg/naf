@@ -18,7 +18,7 @@ def _metadata(name: str = "report-1.wav") -> AudioAssetMetadata:
         size_bytes=4,
         checksum="",
         provider="test",
-        voice="ef_dora",
+        voice="af_heart",
     )
 
 

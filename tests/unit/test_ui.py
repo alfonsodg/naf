@@ -92,7 +92,7 @@ def test_index_lists_the_reports_and_the_creation_form(session: Session, wire: C
     for name in ("period_start", "period_end", "max_entries", "since_last", "tags", "search"):
         assert f'name="{name}"' in response.text
     assert f'href="/reports/{first.id}"' in response.text
-    assert "Radar semanal" in response.text
+    assert "Weekly Radar" in response.text
     assert "With audio" in response.text
     assert "No audio" in response.text
     assert "Ready" in response.text
@@ -111,7 +111,7 @@ def test_the_form_creates_a_report_through_the_service(session: Session, wire: C
     stored = _stored(session)
     done = client.get(response.headers["location"], follow_redirects=False)
     assert done.headers["location"] == f"/reports/{stored.id}"
-    assert stored.title == "Radar semanal"
+    assert stored.title == "Weekly Radar"
     assert stored.filters["tags"] == ["ai", "modelos"]
     assert stored.filters["search"] == "modelo"
     assert stored.filters["max_entries"] == 5
@@ -119,7 +119,7 @@ def test_the_form_creates_a_report_through_the_service(session: Session, wire: C
 
     page = client.get(done.headers["location"])
     assert page.status_code == 200
-    assert "Radar semanal" in page.text
+    assert "Weekly Radar" in page.text
 
 
 def test_a_generation_error_re_renders_the_form(session: Session, wire: Callable[..., None]) -> None:
@@ -149,18 +149,18 @@ def test_the_report_renders_stories_citations_and_the_synced_player(
 
     assert response.status_code == 200
     assert response.text.count("<h1") == 1
-    assert "Radar semanal" in response.text
-    assert "Historia uno" in response.text
-    assert "Primera afirmación." in response.text
-    assert 'href="https://example.test/uno"' in response.text
-    assert "Fuente uno" in response.text
+    assert "Weekly Radar" in response.text
+    assert "Story one" in response.text
+    assert "First claim." in response.text
+    assert 'href="https://example.test/one"' in response.text
+    assert "Source one" in response.text
     assert "Official" in response.text
     assert "Third party" in response.text
     assert response.text.count("Uncertainties") == 1
     assert "No consta la fecha exacta del anuncio." in response.text
     assert '<audio id="report-audio"' in response.text
     assert 'id="audio-segments"' in response.text
-    assert "Introducción a la primera historia." in response.text
+    assert "Introduction to the first story." in response.text
     assert '"story_index": 0' in response.text
     assert 'data-story-index="0"' in response.text
     assert 'data-story-seek="0"' in response.text

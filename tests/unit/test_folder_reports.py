@@ -46,7 +46,7 @@ def _entry(entry_id: int) -> dict[str, Any]:
     return {
         "entry_id": entry_id,
         "url": f"https://example.test/{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "published_at": "2026-11-23T09:00:00Z",
         "feed_id": 4,
         "feed_title": "Gamma",
@@ -82,15 +82,15 @@ class _FakeGenerator:
         """Build one story that cites the first entry."""
         first = entries[0]
         return GeneratedDigest(
-            title="Radar semanal",
-            summary="Resumen del periodo seleccionado.",
+            title="Weekly Radar",
+            summary="Summary of the selected period.",
             period_start="2026-11-18T00:00:00+00:00",
             period_end="2026-11-30T00:00:00+00:00",
             stories=[
                 DigestStory(
-                    title="Historia del periodo",
-                    summary="Resumen con atribución.",
-                    claims=["La entrada publica una novedad."],
+                    title="Story of the period",
+                    summary="Summary with attribution.",
+                    claims=["The entry announces news."],
                     citations=[Citation(entry_id=str(first["entry_id"]), entry_url=first["url"], title=first["title"])],
                 )
             ],

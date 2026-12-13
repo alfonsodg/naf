@@ -40,7 +40,7 @@ def test_apply_replaces_whole_words_longest_first() -> None:
 
 def test_an_empty_dictionary_leaves_the_text_untouched() -> None:
     """No entry means the text reaches the engine exactly as written."""
-    assert apply_dictionary("Radar semanal", {}) == "Radar semanal"
+    assert apply_dictionary("Weekly Radar", {}) == "Weekly Radar"
 
 
 def test_load_reads_an_object_and_an_empty_path_means_no_dictionary(tmp_path: Path) -> None:
@@ -112,9 +112,9 @@ def test_the_dictionary_changes_the_spoken_text_only(
 
     asset = _post(digest.id).json()["data"]
 
-    assert "Ray-dar semanal" in audio_wiring.tts.texts
-    assert "Radar semanal" not in audio_wiring.tts.texts
-    assert asset["segments"][0]["text"] == "Radar semanal"
+    assert "Weekly Ray-dar" in audio_wiring.tts.texts
+    assert "Weekly Radar" not in audio_wiring.tts.texts
+    assert asset["segments"][0]["text"] == "Weekly Radar"
     assert asset["version"].startswith("1.0+dict.")
 
 
@@ -125,4 +125,4 @@ def test_without_a_dictionary_the_version_is_unchanged(audio_wiring: Any, audio_
     asset = _post(digest.id).json()["data"]
 
     assert asset["version"] == "1.0"
-    assert "Radar semanal" in audio_wiring.tts.texts
+    assert "Weekly Radar" in audio_wiring.tts.texts

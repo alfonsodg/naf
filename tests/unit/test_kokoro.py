@@ -68,11 +68,11 @@ async def test_a_batch_keeps_the_input_order_and_indices() -> None:
     engine = _Engine()
     adapter = KokoroTTS(_settings(), engine)
 
-    segments = await adapter.synthesize_batch(["Uno.", "Dos."], _config())
+    segments = await adapter.synthesize_batch(["One.", "Two."], _config())
 
-    assert [segment.text for segment in segments] == ["Uno.", "Dos."]
+    assert [segment.text for segment in segments] == ["One.", "Two."]
     assert [segment.index for segment in segments] == [0, 1]
-    assert [call["text"] for call in engine.calls] == ["Uno.", "Dos."]
+    assert [call["text"] for call in engine.calls] == ["One.", "Two."]
 
 
 def test_the_adapter_accepts_pre_split_text() -> None:

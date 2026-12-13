@@ -27,14 +27,14 @@ def raw_entry(entry_id: int, **overrides: Any) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "id": entry_id,
         "url": f"https://example.test/{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "author": "Autora",
         "published_at": "2026-11-23T09:00:00Z",
         "created_at": "2026-11-23T09:05:00Z",
         "changed_at": "2026-11-23T09:05:00Z",
         "status": "unread",
         "starred": False,
-        "content": "<p>Contenido de la entrada.</p>",
+        "content": "<p>Entry content.</p>",
         "reading_time": 2,
         "enclosures": [],
         "tags": ["ia"],
@@ -48,13 +48,13 @@ def raw_feed(feed_id: int, **overrides: Any) -> dict[str, Any]:
     """Build one feed in the reader's own shape."""
     feed: dict[str, Any] = {
         "id": feed_id,
-        "title": f"Fuente {feed_id}",
+        "title": f"Source {feed_id}",
         "feed_url": f"https://feed{feed_id}.test/rss",
         "site_url": f"https://feed{feed_id}.test",
         "disabled": False,
         "parsing_error_count": 0,
         "checked_at": "2026-11-23T09:00:00Z",
-        "category": {"id": 1, "title": "Tecnología"},
+        "category": {"id": 1, "title": "Technology"},
     }
     feed.update(overrides)
     return feed
@@ -135,7 +135,7 @@ class ReadingReader:
     async def list_categories(self) -> list[dict[str, Any]]:
         """Return one category per distinct feed category."""
         self._check("list_categories", None)
-        return [{"id": 1, "title": "Tecnología"}]
+        return [{"id": 1, "title": "Technology"}]
 
     async def refresh_feed(self, feed_id: int) -> bool:
         """Accept a refresh request."""

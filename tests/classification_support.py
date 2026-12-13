@@ -28,7 +28,7 @@ def entry(entry_id: int) -> dict[str, Any]:
         **ENTRY,
         "id": entry_id,
         "url": f"https://creator.test/entry-{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "published_at": f"2026-11-{entry_id + 10:02d}T10:00:00Z",
     }
 

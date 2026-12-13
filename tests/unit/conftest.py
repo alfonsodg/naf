@@ -157,8 +157,8 @@ def audio_wiring(monkeypatch: pytest.MonkeyPatch) -> Wiring:
 def make_digest(session: Session, status: str = "ready") -> Digest:
     """Store one report with two stories, or one that cannot be voiced."""
     digest = Digest(
-        title="Radar semanal",
-        summary="Resumen del periodo seleccionado.",
+        title="Weekly Radar",
+        summary="Summary of the selected period.",
         period_start=datetime(2026, 11, 18),
         period_end=datetime(2026, 11, 24),
         filters={},
@@ -170,17 +170,17 @@ def make_digest(session: Session, status: str = "ready") -> Digest:
     if status == "ready":
         digest.stories = [
             DigestStory(
-                title="Historia uno",
-                summary="Explicación de la primera historia.",
-                claims=["Primera afirmación.", "Segunda afirmación."],
+                title="Story one",
+                summary="Explanation of the first story.",
+                claims=["First claim.", "Second claim."],
                 citations=[],
                 pub_type="news",
                 order_index=0,
             ),
             DigestStory(
-                title="Historia dos",
-                summary="Explicación de la segunda historia.",
-                claims=["Tercera afirmación."],
+                title="Story two",
+                summary="Explanation of the second story.",
+                claims=["Third claim."],
                 citations=[],
                 pub_type="release",
                 order_index=1,

@@ -23,21 +23,21 @@ SEGMENTS = [
         "story_index": 0,
         "start_seconds": 0.0,
         "end_seconds": 4.5,
-        "text": "Introducción a la primera historia.",
+        "text": "Introduction to the first story.",
     },
     {
         "index": 1,
         "story_index": 0,
         "start_seconds": 4.5,
         "end_seconds": 9.0,
-        "text": "Detalle de la primera historia.",
+        "text": "Detail of the first story.",
     },
     {
         "index": 2,
         "story_index": 1,
         "start_seconds": 9.0,
         "end_seconds": 13.0,
-        "text": "Texto de la segunda historia.",
+        "text": "Text of the second story.",
     },
 ]
 
@@ -61,7 +61,7 @@ def entry(entry_id: int, published: str) -> dict[str, Any]:
     return {
         "entry_id": entry_id,
         "url": f"https://example.test/{entry_id}",
-        "title": f"Entrada {entry_id}",
+        "title": f"Entry {entry_id}",
         "published_at": published,
         "feed_id": 1,
         "feed_title": "Alpha",
@@ -108,15 +108,15 @@ class FakeGenerator:
             raise self.error
         first = entries[0]
         return GeneratedDigest(
-            title="Radar semanal",
-            summary="Resumen del periodo seleccionado.",
+            title="Weekly Radar",
+            summary="Summary of the selected period.",
             period_start="2026-11-18T00:00:00+00:00",
             period_end="2026-11-24T00:00:00+00:00",
             stories=[
                 GeneratedStory(
-                    title="Historia del periodo",
-                    summary="Resumen en español con atribución.",
-                    claims=["La entrada publica una novedad."],
+                    title="Story of the period",
+                    summary="Summary with attribution.",
+                    claims=["The entry announces news."],
                     citations=[Citation(entry_id=str(first["entry_id"]), entry_url=first["url"], title=first["title"])],
                     pub_type="news",
                 )
@@ -195,8 +195,8 @@ def make_report(
 ) -> Digest:
     """Store one report with two cited stories, optionally with its audio."""
     digest = Digest(
-        title="Radar semanal",
-        summary="Resumen del periodo seleccionado.",
+        title="Weekly Radar",
+        summary="Summary of the selected period.",
         period_start=datetime(2026, 11, 18),
         period_end=datetime(2026, 11, 24),
         filters={"since_last": False, "search": "modelo", "tags": ["ai"], "max_entries": 5},
@@ -208,14 +208,14 @@ def make_report(
     if status == "ready":
         digest.stories = [
             DigestStory(
-                title="Historia uno",
-                summary="Explicación de la primera historia.",
-                claims=["Primera afirmación."],
+                title="Story one",
+                summary="Explanation of the first story.",
+                claims=["First claim."],
                 citations=[
                     {
                         "entry_id": "1",
-                        "entry_url": "https://example.test/uno",
-                        "title": "Fuente uno",
+                        "entry_url": "https://example.test/one",
+                        "title": "Source one",
                         "author": "Autora",
                     }
                 ],
@@ -225,14 +225,14 @@ def make_report(
                 order_index=0,
             ),
             DigestStory(
-                title="Historia dos",
-                summary="Explicación de la segunda historia.",
-                claims=["Segunda afirmación."],
+                title="Story two",
+                summary="Explanation of the second story.",
+                claims=["Second claim."],
                 citations=[
                     {
                         "entry_id": "2",
-                        "entry_url": "https://example.test/dos",
-                        "title": "Fuente dos",
+                        "entry_url": "https://example.test/two",
+                        "title": "Source two",
                         "author": None,
                     }
                 ],
@@ -252,7 +252,7 @@ def make_report(
             duration_seconds=75.0,
             size_bytes=2048,
             provider="test",
-            voice="es",
+            voice="en-us",
             version="1.0",
         )
         digest.has_audio = True

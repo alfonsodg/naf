@@ -25,9 +25,9 @@ from app.services.relations import persist_report_relations
 from app.services.report_selection import published_at, select_entries, utc
 
 PROMPT_VERSION = "1.1"
-NO_NEWS_TITLE = "Sin novedades"
-NO_NEWS_SUMMARY = "No hay entradas nuevas en el periodo solicitado. No se reutiliza contenido de informes anteriores."
-FAILED_TITLE = "Informe no generado"
+NO_NEWS_TITLE = "No news"
+NO_NEWS_SUMMARY = "There are no new entries in the requested period. Content from earlier reports is not reused."
+FAILED_TITLE = "Report not generated"
 FAILED_SUMMARY = "The requested report could not be generated. The edition keeps the error so it can be reviewed."
 
 

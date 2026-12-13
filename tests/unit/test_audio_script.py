@@ -7,17 +7,17 @@ from app.services.audio import MAX_SEGMENT_CHARS, build_script, split_script
 def _digest() -> Digest:
     """Build an in-memory edition with two ordered stories."""
     return Digest(
-        title="Radar semanal",
-        summary="Resumen del periodo seleccionado.",
+        title="Weekly Radar",
+        summary="Summary of the selected period.",
         stories=[
             DigestStory(
-                title="Historia uno",
+                title="Story one",
                 summary="Explanation of the first story.",
                 claims=["First claim.", "Second claim."],
                 order_index=0,
             ),
             DigestStory(
-                title="Historia dos",
+                title="Story two",
                 summary="Explanation of the second story.",
                 claims=["Third claim."],
                 order_index=1,
@@ -30,12 +30,12 @@ def test_the_script_keeps_every_story_field_in_order() -> None:
     """Title, summary, story titles, summaries, and claims all reach the voice."""
     script = build_script(_digest())
 
-    assert script.startswith("Radar semanal\n\nResumen del periodo seleccionado.")
-    assert "Historia uno" in script
+    assert script.startswith("Weekly Radar\n\nSummary of the selected period.")
+    assert "Story one" in script
     assert "Explanation of the first story." in script
     assert "First claim. Second claim." in script
     assert "Third claim." in script
-    assert script.index("Historia uno") < script.index("Historia dos")
+    assert script.index("Story one") < script.index("Story two")
 
 
 def test_the_script_is_packed_into_bounded_segments() -> None:

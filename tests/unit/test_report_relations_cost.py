@@ -59,12 +59,12 @@ def session() -> Iterator[Session]:
 
 def _report_with_two_citations(session: Session) -> Digest:
     """Store one edition whose single story cites two entries."""
-    digest = Digest(title="Informe", summary="", filters={}, status="ready", created_at=datetime.now(UTC))
+    digest = Digest(title="Report", summary="", filters={}, status="ready", created_at=datetime.now(UTC))
     citation_a = Citation(entry_id="1", entry_url="https://a.test", title="A")
     citation_b = Citation(entry_id="2", entry_url="https://b.test", title="B")
     digest.stories = [
         DigestStory(
-            title="Historia",
+            title="Story",
             claims=["One claim."],
             citations=[citation_a.model_dump(), citation_b.model_dump()],
             order_index=0,
@@ -89,10 +89,10 @@ def test_a_pair_of_citations_becomes_one_relation(session: Session) -> None:
 
 def test_a_single_citation_creates_no_relation(session: Session) -> None:
     """One source is not related coverage."""
-    digest = Digest(title="Informe", summary="", filters={}, status="ready")
+    digest = Digest(title="Report", summary="", filters={}, status="ready")
     digest.stories = [
         DigestStory(
-            title="Historia",
+            title="Story",
             claims=["One claim."],
             citations=[Citation(entry_id="1", entry_url="https://a.test", title="A").model_dump()],
             order_index=0,
@@ -148,7 +148,7 @@ def _transport(content: str) -> httpx.MockTransport:
 def test_the_adapter_records_the_provider_usage() -> None:
     """One completion reports its tokens on the generated digest."""
     content = (
-        '{"title":"Informe","summary":"Resumen","stories":[{"title":"H","summary":"S",'
+        '{"title":"Report","summary":"Summary","stories":[{"title":"H","summary":"S",'
         '"claims":["C"],"citations":[{"entry_id":"1","quote":null}],"pub_type":"news"}]}'
     )
     generator = OpenAIReportGenerator(_settings(), transport=_transport(content))
@@ -188,15 +188,15 @@ class _Generator:
         self, entries: list[dict[str, Any]], filters: dict[str, Any], since_last: str | None = None
     ) -> GeneratedDigest:
         story = GeneratedStory(
-            title="Historia",
-            summary="Resumen",
+            title="Story",
+            summary="Summary",
             claims=["One claim."],
             citations=[Citation(entry_id="1", entry_url="https://a.test", title="A")],
             pub_type="news",
         )
         return GeneratedDigest(
-            title="Informe",
-            summary="Resumen",
+            title="Report",
+            summary="Summary",
             period_start="2026-11-20T00:00:00+00:00",
             period_end="2026-11-20T00:00:00+00:00",
             stories=[story],

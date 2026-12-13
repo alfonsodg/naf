@@ -41,8 +41,8 @@ def test_digest_story_keeps_citations() -> None:
     """Stories preserve their citations and claims together."""
     story = DigestStory(
         title="Modelo publicado",
-        summary="Un modelo nuevo",
-        claims=["El modelo se publicó"],
+        summary="A new model",
+        claims=["The model was released"],
         citations=[Citation(entry_id="1", entry_url="https://example.test/1", title="Source")],
     )
 
@@ -52,7 +52,7 @@ def test_digest_story_keeps_citations() -> None:
 
 def test_tts_config_requires_language_and_provider() -> None:
     """Speech configuration has no implicit defaults for provider or language."""
-    config = TTSConfig(provider="podcastfy", language="es-ES")
+    config = TTSConfig(provider="podcastfy", language="en-US")
 
     assert config.speed == 1.0
     assert config.segment_pause_ms == 500

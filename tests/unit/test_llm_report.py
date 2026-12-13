@@ -71,7 +71,7 @@ def _story(**overrides: Any) -> dict[str, Any]:
 
 def _report(story: dict[str, Any] | None = None) -> dict[str, Any]:
     """Build one valid model answer."""
-    return {"title": "Informe del periodo", "summary": "Resumen del periodo.", "stories": [story or _story()]}
+    return {"title": "Report for the period", "summary": "Summary of the period.", "stories": [story or _story()]}
 
 
 def _completion(payload: Any) -> httpx.Response:
@@ -108,7 +108,7 @@ async def test_a_valid_answer_becomes_a_digest_with_authoritative_citations() ->
     assert payloads[0]["temperature"] == 0.2
     assert payloads[0]["max_tokens"] == _settings().llm_max_output_tokens
     assert payloads[0]["messages"][0]["role"] == "system"
-    assert digest.title == "Informe del periodo"
+    assert digest.title == "Report for the period"
     assert digest.filters == {"tags": ["modelos"]}
     assert digest.period_start == "2026-11-20T10:00:00+00:00"
     assert digest.period_end == "2026-11-21T09:30:00+00:00"
@@ -235,7 +235,7 @@ async def test_the_prompt_carries_only_the_selection_and_respects_the_budget() -
     entries = [
         {
             "entry_id": index,
-            "title": f"Entrada {index}",
+            "title": f"Entry {index}",
             "url": f"https://example.test/{index}",
             "published_at": (datetime(2026, 11, 1, tzinfo=UTC) + timedelta(minutes=index)).isoformat(),
             "content": "x" * 900,
@@ -291,14 +291,14 @@ async def test_an_unconfigured_generator_never_calls_the_provider(overrides: dic
 def test_validate_citations_checks_identifiers_and_claims() -> None:
     """A digest is citable only when every story has claims and a known source."""
     digest = Digest(
-        title="Informe",
-        summary="Resumen",
+        title="Report",
+        summary="Summary",
         period_start="2026-11-20T00:00:00Z",
         period_end="2026-11-21T00:00:00Z",
         stories=[
             DigestStory(
                 title="El modelo X",
-                summary="Resumen",
+                summary="Summary",
                 claims=["Team X released model X."],
                 citations=[Citation(entry_id="101", entry_url="https://example.test/x", title="El modelo X")],
             )
