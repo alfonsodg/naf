@@ -106,13 +106,13 @@ def test_the_dictionary_changes_the_spoken_text_only(
     audio_wiring: Any, audio_digest: Callable[..., Digest], tmp_path: Path
 ) -> None:
     """The engine receives the spoken form; the transcript keeps the written text."""
-    path = _write(tmp_path / "p.json", {"Radar": "Rádar"})
+    path = _write(tmp_path / "p.json", {"Radar": "Ray-dar"})
     audio_wiring.configure(tts_pronunciation_file=path)
     digest = audio_digest()
 
     asset = _post(digest.id).json()["data"]
 
-    assert "Rádar semanal" in audio_wiring.tts.texts
+    assert "Ray-dar semanal" in audio_wiring.tts.texts
     assert "Radar semanal" not in audio_wiring.tts.texts
     assert asset["segments"][0]["text"] == "Radar semanal"
     assert asset["version"].startswith("1.0+dict.")

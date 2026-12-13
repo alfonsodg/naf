@@ -12,14 +12,14 @@ def _digest() -> Digest:
         stories=[
             DigestStory(
                 title="Historia uno",
-                summary="Explicación de la primera historia.",
-                claims=["Primera afirmación.", "Segunda afirmación."],
+                summary="Explanation of the first story.",
+                claims=["First claim.", "Second claim."],
                 order_index=0,
             ),
             DigestStory(
                 title="Historia dos",
-                summary="Explicación de la segunda historia.",
-                claims=["Tercera afirmación."],
+                summary="Explanation of the second story.",
+                claims=["Third claim."],
                 order_index=1,
             ),
         ],
@@ -32,9 +32,9 @@ def test_the_script_keeps_every_story_field_in_order() -> None:
 
     assert script.startswith("Radar semanal\n\nResumen del periodo seleccionado.")
     assert "Historia uno" in script
-    assert "Explicación de la primera historia." in script
-    assert "Primera afirmación. Segunda afirmación." in script
-    assert "Tercera afirmación." in script
+    assert "Explanation of the first story." in script
+    assert "First claim. Second claim." in script
+    assert "Third claim." in script
     assert script.index("Historia uno") < script.index("Historia dos")
 
 

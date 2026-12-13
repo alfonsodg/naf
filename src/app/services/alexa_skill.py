@@ -1,4 +1,4 @@
-"""Spanish voice skill for Alexa: play the newest report or ask for a new one (#69).
+"""English voice skill for Alexa: play the newest report or ask for a new one (#69).
 
 The handler turns one verified Alexa request into one Alexa response. It never
 runs a long operation itself: generating a report or its audio is handed to
@@ -20,21 +20,21 @@ from app.models import AudioAsset, Digest
 from app.services.audio import AudioService
 from app.services.audio_links import audio_link
 
-WELCOME = "Bienvenido a tu radar de noticias. Puedes decir: pon el último informe, o prepara un informe nuevo."
-REPROMPT = "¿Quieres el último informe o uno nuevo?"
+WELCOME = "Welcome to your news radar. You can say: play the latest report, or prepare a new report."
+REPROMPT = "Do you want the latest report or a new one?"
 HELP = (
-    "Di: pon el último informe, para escucharlo. Di: prepara un informe nuevo, para crear uno con lo "
-    "publicado desde el último. Mientras suena puedes decir: siguiente, anterior, pausa o continúa."
+    "Say: play the latest report, to listen to it. Say: prepare a new report, to create one from what was "
+    "published since the last. While it plays you can say: next, previous, pause or resume."
 )
-FALLBACK = "No te entendí. Puedes decir: pon el último informe, o prepara un informe nuevo."
-NO_REPORT = "Todavía no hay informes. Di: prepara un informe nuevo, para crear el primero."
-PREPARING_AUDIO = "El informe más reciente todavía no tiene audio. Lo estoy preparando; pídemelo en unos minutos."
+FALLBACK = "Sorry, I did not understand. You can say: play the latest report, or prepare a new report."
+NO_REPORT = "There are no reports yet. Say: prepare a new report, to create the first one."
+PREPARING_AUDIO = "The newest report has no audio yet. I am preparing it; ask me again in a few minutes."
 NEW_REPORT = (
-    "Estoy preparando un informe nuevo con lo publicado desde el último, con su audio. "
-    "Pídeme el último informe en unos minutos."
+    "I am preparing a new report from what was published since the last one, with its audio. "
+    "Ask me for the latest report in a few minutes."
 )
-LAST_STORY = "Es la última historia del informe."
-UNSUPPORTED = "Esa opción no está disponible en los informes."
+LAST_STORY = "That is the last story in the report."
+UNSUPPORTED = "That option is not available in reports."
 STREAM_PREFIX = "report-"
 STOP_INTENTS = {"AMAZON.PauseIntent", "AMAZON.StopIntent", "AMAZON.CancelIntent"}
 UNSUPPORTED_INTENTS = {

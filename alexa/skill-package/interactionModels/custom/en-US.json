@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "radar de noticias",
+      "invocationName": "news radar",
       "intents": [
         {
           "name": "AMAZON.CancelIntent",
@@ -67,30 +67,30 @@
           "name": "UltimoInformeIntent",
           "slots": [],
           "samples": [
-            "pon el último informe",
-            "el último informe",
-            "reproduce el último informe",
-            "quiero escuchar el último informe",
-            "pon el informe",
-            "qué hay de nuevo",
-            "las noticias",
-            "pon las noticias",
-            "léeme el último informe",
-            "escuchar el informe"
+            "play the latest report",
+            "the latest report",
+            "read the latest report",
+            "I want to hear the latest report",
+            "play the report",
+            "what is new",
+            "the news",
+            "play the news",
+            "read me the latest report",
+            "listen to the report"
           ]
         },
         {
           "name": "NuevoInformeIntent",
           "slots": [],
           "samples": [
-            "prepara un informe nuevo",
-            "haz un informe nuevo",
-            "genera un informe nuevo",
-            "crea un informe nuevo",
-            "quiero un informe nuevo",
-            "prepara las noticias",
-            "actualiza el informe",
-            "haz un resumen nuevo"
+            "prepare a new report",
+            "make a new report",
+            "generate a new report",
+            "create a new report",
+            "I want a new report",
+            "prepare the news",
+            "update the report",
+            "make a new summary"
           ]
         }
       ],

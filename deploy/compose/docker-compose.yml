@@ -111,11 +111,12 @@ services:
       NAF_LLM_REASONING_EFFORT: ${NAF_LLM_REASONING_EFFORT:-}
       NAF_REPORT_MAX_ENTRIES: ${NAF_REPORT_MAX_ENTRIES:-120}
       NAF_REPORT_DEFAULT_DAYS: ${NAF_REPORT_DEFAULT_DAYS:-7}
-      # Spanish speech for a stored report. The models are mounted read-only
+      # English speech for a stored report. The models are mounted read-only
       # from the host; empty paths disable the audio routes with 503.
       NAF_TTS_MODEL_PATH: ${NAF_TTS_MODEL_PATH:-/models/kokoro-v1.0.onnx}
       NAF_TTS_VOICES_PATH: ${NAF_TTS_VOICES_PATH:-/models/voices-v1.0.bin}
-      NAF_TTS_VOICE: ${NAF_TTS_VOICE:-ef_dora}
+      NAF_TTS_VOICE: ${NAF_TTS_VOICE:-af_heart}
+      NAF_TTS_LANGUAGE: ${NAF_TTS_LANGUAGE:-en-US}
       NAF_TTS_SPEED: ${NAF_TTS_SPEED:-1.0}
       NAF_TTS_SEGMENT_PAUSE_MS: ${NAF_TTS_SEGMENT_PAUSE_MS:-500}
       NAF_TTS_PRONUNCIATION_FILE: ${NAF_TTS_PRONUNCIATION_FILE:-}

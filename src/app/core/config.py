@@ -218,10 +218,13 @@ class Settings(BaseSettings):
         description="Kokoro voices bundle; empty disables speech synthesis",
     )
     tts_voice: str = Field(
-        default="ef_dora",
-        description="Spanish voice identifier bundled in the voices file",
+        default="af_heart",
+        description="American English voice identifier bundled in the voices file",
     )
-    tts_language: str = "es-ES"
+    tts_language: str = Field(
+        default="en-US",
+        description="BCP-47 speech language; the engine receives it as the lowercase phonemizer tag",
+    )
     tts_speed: float = Field(
         default=1.0,
         ge=1.0,

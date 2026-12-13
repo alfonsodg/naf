@@ -6,7 +6,7 @@ from app.schemas.audio import AudioSegment, TTSConfig
 
 
 class TTSProvider(ABC):
-    """Synthesize Spanish speech segments."""
+    """Synthesize English speech segments."""
 
     @abstractmethod
     async def synthesize_segment(self, text: str, config: TTSConfig) -> AudioSegment:

@@ -31,7 +31,7 @@ def _settings(**overrides: Any) -> Settings:
 
 def _config() -> TTSConfig:
     """Build the speech parameters the service forwards."""
-    return TTSConfig(provider="kokoro-onnx", voice="em_alex", speed=1.2, language="es-ES")
+    return TTSConfig(provider="kokoro-onnx", voice="am_michael", speed=1.2, language="en-US")
 
 
 class _Engine:
@@ -54,13 +54,13 @@ async def test_the_samples_become_signed_pcm_with_the_engine_rate() -> None:
     engine = _Engine()
     adapter = KokoroTTS(_settings(), engine)
 
-    segment = await adapter.synthesize_segment("Hola.", _config())
+    segment = await adapter.synthesize_segment("Hello.", _config())
 
     assert struct.unpack("<4h", segment.audio_bytes) == (0, 16383, -16383, 32767)
     assert segment.sample_rate == 24_000
     assert segment.duration_seconds == pytest.approx(4 / 24_000)
     assert segment.index == 0
-    assert engine.calls[0] == {"text": "Hola.", "voice": "em_alex", "speed": 1.2, "lang": "es"}
+    assert engine.calls[0] == {"text": "Hello.", "voice": "am_michael", "speed": 1.2, "lang": "en-us"}
 
 
 async def test_a_batch_keeps_the_input_order_and_indices() -> None:
@@ -85,7 +85,7 @@ async def test_an_unconfigured_engine_is_refused() -> None:
     adapter = KokoroTTS(_settings(tts_model_path="", tts_voices_path=""))
 
     with pytest.raises(TTSError, match="not configured"):
-        await adapter.synthesize_segment("Hola.", _config())
+        await adapter.synthesize_segment("Hello.", _config())
 
 
 async def test_a_missing_file_is_refused() -> None:
@@ -93,7 +93,7 @@ async def test_a_missing_file_is_refused() -> None:
     settings = _settings(tts_model_path="/models/absent.onnx", tts_voices_path="/models/absent.bin")
 
     with pytest.raises(TTSError, match="missing"):
-        await KokoroTTS(settings).synthesize_segment("Hola.", _config())
+        await KokoroTTS(settings).synthesize_segment("Hello.", _config())
 
 
 async def test_an_empty_segment_is_refused() -> None:
@@ -112,7 +112,7 @@ async def test_an_engine_failure_does_not_leak_its_detail() -> None:
     engine.error = RuntimeError("cannot open /secret/kokoro.onnx")
 
     with pytest.raises(TTSError) as caught:
-        await KokoroTTS(_settings(), engine).synthesize_segment("Hola.", _config())
+        await KokoroTTS(_settings(), engine).synthesize_segment("Hello.", _config())
 
     assert "/secret" not in str(caught.value)
     assert "could not synthesize" in str(caught.value)
