@@ -58,7 +58,7 @@ def wire(monkeypatch: pytest.MonkeyPatch) -> Callable[..., tuple[FakeReader, Fak
     return _wire
 
 
-def _store(session: Session, entry_id: int, source: str = "auto", category: str = "Tecnología y software") -> None:
+def _store(session: Session, entry_id: int, source: str = "auto", category: str = "Technology and software") -> None:
     """Seed one stored classification owned by the classifier or the user."""
     session.add(
         EntryClassification(
@@ -89,7 +89,7 @@ def test_batch_classifies_only_the_unclassified_entries_in_order(session: Sessio
     """Stored automatic rows and user corrections are skipped, newest first."""
     reader, classifier = wire(reader=FakeReader(entries=[entry(4), entry(3), entry(2), entry(1)]))
     _store(session, 3)
-    _store(session, 2, source="user", category="Ciencia y espacio")
+    _store(session, 2, source="user", category="Science and space")
 
     response = client.post("/api/v1/classifications/run", json={"limit": 5})
 
@@ -104,7 +104,7 @@ def test_batch_classifies_only_the_unclassified_entries_in_order(session: Sessio
     assert reader.calls == [4, 1]
     assert reader.list_calls == [100]
     assert _row(session, 2).source == "user"
-    assert _row(session, 2).category == "Ciencia y espacio"
+    assert _row(session, 2).category == "Science and space"
     assert _row(session, 3).source == "auto"
 
 
@@ -182,7 +182,7 @@ def test_pending_counts_the_recent_entries_without_a_classification(session: Ses
     wire(reader=FakeReader(entries=[entry(identifier) for identifier in range(5, 0, -1)]))
     _store(session, 5)
     _store(session, 3)
-    _store(session, 1, source="user", category="Ciencia y espacio")
+    _store(session, 1, source="user", category="Science and space")
 
     response = client.get("/api/v1/classifications/pending", params={"limit": 5})
 
