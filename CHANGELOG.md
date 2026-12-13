@@ -188,6 +188,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- Every compose service restarts after a Docker daemon restart (`restart:
+  unless-stopped`); an unattended Docker upgrade left the site answering 502 (#71).
 - Reports and audio no longer run inside the request: the pages start a
   background task and wait on a self-reloading page, a second audio request
   joins the running synthesis, a restart fails unfinished tasks, and the API
