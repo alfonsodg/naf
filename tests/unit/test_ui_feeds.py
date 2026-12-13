@@ -47,7 +47,7 @@ def test_the_sources_page_offers_every_action(session: Session, reader: ReadingR
         'action="/ui/feeds/1/pause"',
         'href="/sources/1/delete"',
         ">Reanudar<",
-        ">Pausar<",
+        ">Pause<",
     ):
         assert marker in body
 
@@ -104,18 +104,18 @@ def test_deleting_needs_the_confirmation_page(session: Session, reader: ReadingR
     refused = client.post("/ui/feeds/1/delete", data={})
     deleted = client.post("/ui/feeds/1/delete", data={"confirm": "1"})
 
-    assert "también se borran todas sus entradas" in page
+    assert "also deletes all its entries" in page
     assert refused.headers["location"] == "/sources?error=delete-confirm"
     assert deleted.headers["location"] == "/sources?notice=deleted"
     assert reader.names().count("delete_feed") == 1 and 1 not in reader.feeds
 
 
 def test_the_navigation_is_the_single_frontend(session: Session, reader: ReadingReader) -> None:  # noqa: F811
-    """Lectura comes first and there is no link to a second interface."""
+    """Reading comes first and there is no link to a second interface."""
     body = client.get("/sources").text
 
-    assert 'href="/read"' in body and ">Lectura<" in body
-    assert ">Lector<" not in body
+    assert 'href="/read"' in body and ">Reading<" in body
+    assert ">Reader<" not in body
 
 
 def test_the_second_interface_support_is_gone() -> None:
@@ -130,5 +130,5 @@ def test_the_last_check_is_shown_in_the_display_zone(session: Session, reader: R
     """The reader's ISO timestamp is rendered like every other date."""
     body = client.get("/sources").text
 
-    assert "23/11/2026 09:00" in body
+    assert "2026-11-23 09:00" in body
     assert "2026-11-23T09:00:00Z" not in body

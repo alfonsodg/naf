@@ -93,9 +93,9 @@ def test_index_lists_the_reports_and_the_creation_form(session: Session, wire: C
         assert f'name="{name}"' in response.text
     assert f'href="/reports/{first.id}"' in response.text
     assert "Radar semanal" in response.text
-    assert "Con audio" in response.text
-    assert "Sin audio" in response.text
-    assert "Listo" in response.text
+    assert "With audio" in response.text
+    assert "No audio" in response.text
+    assert "Ready" in response.text
 
 
 def test_the_form_creates_a_report_through_the_service(session: Session, wire: Callable[..., None]) -> None:
@@ -123,7 +123,7 @@ def test_the_form_creates_a_report_through_the_service(session: Session, wire: C
 
 
 def test_a_generation_error_re_renders_the_form(session: Session, wire: Callable[..., None]) -> None:
-    """A provider failure is explained in Spanish on the task page and leaks nothing (#67)."""
+    """A provider failure is explained in English on the task page and leaks nothing (#67)."""
     generator = FakeGenerator()
     generator.error = ReportGenerationError("provider rejected the request with key sk-secret")
     wire(FakeReader([entry(7, "2026-11-23T09:00:00Z")]), generator)
@@ -154,8 +154,8 @@ def test_the_report_renders_stories_citations_and_the_synced_player(
     assert "Primera afirmación." in response.text
     assert 'href="https://example.test/uno"' in response.text
     assert "Fuente uno" in response.text
-    assert "Oficial" in response.text
-    assert "Terceros" in response.text
+    assert "Official" in response.text
+    assert "Third party" in response.text
     assert response.text.count("Incertidumbres") == 1
     assert "No consta la fecha exacta del anuncio." in response.text
     assert '<audio id="report-audio"' in response.text
@@ -164,7 +164,7 @@ def test_the_report_renders_stories_citations_and_the_synced_player(
     assert '"story_index": 0' in response.text
     assert 'data-story-index="0"' in response.text
     assert 'data-story-seek="0"' in response.text
-    assert "Generar audio" not in response.text
+    assert "Generate audio" not in response.text
 
 
 def test_the_report_period_is_rendered_in_the_configured_zone(
@@ -178,8 +178,8 @@ def test_the_report_period_is_rendered_in_the_configured_zone(
     response = client.get(f"/reports/{digest.id}")
 
     assert response.status_code == 200
-    assert "18/11/2026 01:00 CET" in response.text
-    assert "24/11/2026 01:00 CET" in response.text
+    assert "2026-11-18 01:00 CET" in response.text
+    assert "2026-11-24 01:00 CET" in response.text
 
 
 def test_a_report_without_audio_offers_generation(session: Session, wire: Callable[..., None]) -> None:
@@ -190,7 +190,7 @@ def test_a_report_without_audio_offers_generation(session: Session, wire: Callab
     response = client.get(f"/reports/{digest.id}")
 
     assert response.status_code == 200
-    assert "Generar audio" in response.text
+    assert "Generate audio" in response.text
     assert f'action="/ui/reports/{digest.id}/audio"' in response.text
     assert "<audio" not in response.text
 
@@ -211,7 +211,7 @@ def test_the_audio_action_generates_and_redirects(session: Session, wire: Callab
     assert digest.has_audio is True
     assert len(storage.files) == 1
     page = client.get(done.headers["location"])
-    assert "El audio del informe está disponible." in page.text
+    assert "The report audio is ready." in page.text
     assert '<audio id="report-audio"' in page.text
 
 
@@ -241,9 +241,9 @@ def test_an_unknown_report_renders_the_404_page(session: Session, wire: Callable
 
     assert response.status_code == 404
     assert response.text.count("<h1") == 1
-    assert "No existe ningún informe" in response.text
+    assert "No report exists" in response.text
     assert audio.status_code == 404
-    assert "No existe ningún informe" in audio.text
+    assert "No report exists" in audio.text
 
 
 def test_sources_render_the_feeds_with_category_and_last_check(session: Session, wire: Callable[..., None]) -> None:
@@ -270,8 +270,8 @@ def test_sources_render_the_feeds_with_category_and_last_check(session: Session,
     assert "Inteligencia artificial" in response.text
     assert "https://openai.test/rss" in response.text
     # Rendered in the display zone since #66, like every other date on the pages.
-    assert "24/11/2026 10:00 UTC" in response.text
-    assert "Activa" in response.text
+    assert "2026-11-24 10:00 UTC" in response.text
+    assert "Active" in response.text
 
 
 def test_sources_show_the_stored_folders(session: Session, wire: Callable[..., None]) -> None:
@@ -286,9 +286,9 @@ def test_sources_show_the_stored_folders(session: Session, wire: Callable[..., N
     response = client.get("/sources")
 
     assert response.status_code == 200
-    assert "Carpetas" in response.text
+    assert "Folders" in response.text
     assert "AI, Tech" in response.text
-    assert "Sin carpetas" in response.text
+    assert "No folders" in response.text
 
 
 def test_a_reader_failure_renders_a_message(session: Session, wire: Callable[..., None]) -> None:
@@ -300,7 +300,7 @@ def test_a_reader_failure_renders_a_message(session: Session, wire: Callable[...
     response = client.get("/sources")
 
     assert response.status_code == 502
-    assert "No se pudo consultar el lector de fuentes" in response.text
-    assert "Volver a intentarlo" in response.text
+    assert "Could not reach the feed reader" in response.text
+    assert "Try again" in response.text
     assert "dial miniflux failed" not in response.text
     assert "Traceback" not in response.text
